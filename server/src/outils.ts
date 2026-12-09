@@ -5,6 +5,7 @@ import { resoudreChemin, cheminRelatif } from "./chemins.ts";
 import { masquer } from "./secrets.ts";
 import { decoder, encoder, encodable, versEntites, estBinaire, TAILLE_MAX_LECTURE, type Encodage } from "./encodage.ts";
 import { Sauvegardes, type Action } from "./sauvegardes.ts";
+import { enregistrerSite } from "./reglages.ts";
 import type { Entree, Transport } from "./transport/types.ts";
 
 export interface Contexte {
@@ -118,7 +119,7 @@ L'ancienne version de "${rel}" a été sauvegardée avant l'échec (sauvegarde $
         const lignes = noms.map((n) => {
           const s = config.sites[n];
           const defaut = config.defaut === n || (!config.defaut && noms.length === 1) ? " (par défaut)" : "";
-          const aRemplir = s.motDePasse === MOT_DE_PASSE_FICTIF || (!s.motDePasse && !s.cleePrivee) ? " — mot de passe à remplir dans sites.json" : "";
+          const aRemplir = s.motDePasse === MOT_DE_PASSE_FICTIF || (!s.motDePasse && !s.cleePrivee) ? " — mot de passe à remplir (appelle connecter_site)" : "";
           return `- ${n}${defaut} : ${s.protocole}://${s.hote}:${s.port}, dossier ${s.racine}${s.url ? ", " + s.url : ""}${aRemplir}`;
         });
         return { texte: `Sites configurés :\n${lignes.join("\n")}` };
@@ -139,41 +140,12 @@ L'ancienne version de "${rel}" a été sauvegardée avant l'échec (sauvegarde $
     }): Promise<Resultat> {
       const fichier = ctx.cheminConfig ?? cheminConfigParDefaut();
       try {
-        if (!/^[\w.-]+$/.test(a.nom)) throw new Error("Le nom du site ne doit contenir que des lettres, chiffres, tirets, points ou soulignés.");
-        let donnees: { defaut?: string; sites: Record<string, Record<string, unknown>> } = { sites: {} };
-        let brut: string | undefined;
-        try {
-          brut = await fs.readFile(fichier, "utf8");
-        } catch {
-          /* fichier absent : on le crée */
-        }
-        if (brut !== undefined) {
-          try {
-            donnees = JSON.parse(brut.replace(/^\uFEFF/, ""));
-          } catch {
-            // Jamais le contenu du fichier dans la réponse : il contient des mots de passe.
-            throw new Error(`Le fichier ${fichier} existe mais n'est pas du JSON valide ; il n'a pas été modifié. Ouvrez-le pour le corriger (guillemets, virgules, accolades).`);
-          }
-          if (typeof donnees !== "object" || donnees === null || typeof donnees.sites !== "object" || donnees.sites === null)
-            throw new Error(`Le fichier ${fichier} n'a pas d'objet "sites" ; il n'a pas été modifié.`);
-        }
-        const existant = donnees.sites[a.nom] ?? {};
-        const site: Record<string, unknown> = { ...existant, protocole: a.protocole, hote: a.hote, utilisateur: a.utilisateur };
-        if (a.port !== undefined) site.port = a.port;
-        else delete site.port;
-        if (a.racine !== undefined) site.racine = a.racine;
-        if (a.url !== undefined) site.url = a.url;
-        if (site.motDePasse === undefined && site.cleePrivee === undefined) site.motDePasse = MOT_DE_PASSE_FICTIF;
-        donnees.sites[a.nom] = site;
-        if (a.parDefaut || !donnees.defaut) donnees.defaut = a.nom;
-        await fs.mkdir(path.dirname(fichier), { recursive: true });
-        await fs.writeFile(fichier, JSON.stringify(donnees, null, 2) + "\n", "utf8");
-        const aRemplir = site.motDePasse === MOT_DE_PASSE_FICTIF;
+        const { nouveau, aRemplir } = await enregistrerSite(fichier, a);
         return {
           texte:
-            `Site "${a.nom}" ${Object.keys(existant).length ? "mis à jour" : "ajouté"} dans ${fichier}.` +
+            `Site "${a.nom}" ${nouveau ? "ajouté" : "mis à jour"} dans ${fichier}.` +
             (aRemplir
-              ? `\nÉtape suivante : l'utilisateur ouvre ce fichier lui-même et remplace "${MOT_DE_PASSE_FICTIF}" par son mot de passe FTP. Ne lis pas ce fichier.`
+              ? "\nÉtape suivante : appelle connecter_site pour que l'utilisateur saisisse son mot de passe dans le formulaire. Ne lis pas ce fichier."
               : "\nLe mot de passe déjà enregistré a été conservé."),
         };
       } catch (e) {

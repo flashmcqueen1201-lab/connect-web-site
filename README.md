@@ -32,12 +32,14 @@ Lancez :
 /connect-web-site:configurer
 ```
 
-Claude vous demande l'hôte FTP, l'identifiant, le dossier du site et son adresse, puis crée le fichier de réglages :
+(ou dites simplement « connecte mon site »). Une page s'ouvre dans votre navigateur : vous y tapez l'adresse du site, le serveur FTP, l'identifiant et le mot de passe, puis cliquez sur **Connecter mon site**. La connexion est testée tout de suite ; si quelque chose ne va pas, la page vous le dit.
+
+Cette page ne fonctionne que sur votre ordinateur, et votre mot de passe ne passe jamais par la conversation avec Claude. Les réglages sont enregistrés dans :
 
 - Windows : `%USERPROFILE%\.connect-web-site\sites.json`
 - macOS / Linux : `~/.connect-web-site/sites.json`
 
-**Vous saisissez vous-même votre mot de passe** dans ce fichier (remplacez `À REMPLIR PAR VOUS`). Il reste sur votre PC : il n'est jamais envoyé dans la conversation ni écrit dans le plugin.
+Pour changer de mot de passe plus tard, relancez simplement `/connect-web-site:configurer`.
 
 ### Chez OVH
 
@@ -84,7 +86,8 @@ Le fichier `sites.json` peut contenir plusieurs sites. Indiquez celui à utilise
 | Outil | Rôle |
 |---|---|
 | `lister_sites` | voir les sites configurés |
-| `configurer_site` | ajouter ou modifier un site (sans jamais lire les mots de passe) |
+| `connecter_site` | ouvrir le formulaire de connexion dans le navigateur |
+| `configurer_site` | ajouter ou modifier un site sans mot de passe (usage avancé) |
 | `lister_fichiers` | voir le contenu d'un dossier |
 | `lire_fichier` | lire un fichier texte (1 Mo max) |
 | `ecrire_fichier` | créer ou modifier un fichier texte |

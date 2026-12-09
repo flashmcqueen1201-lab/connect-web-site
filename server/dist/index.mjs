@@ -3273,8 +3273,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path8) {
-      let input2 = path8;
+    function removeDotSegments(path9) {
+      let input2 = path9;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3348,11 +3348,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path8) {
-      if (path8 === "" || path8[0] === "/") {
-        return removeDotSegments(path8);
+    function removeDotSegmentsRelative(path9) {
+      if (path9 === "" || path9[0] === "/") {
+        return removeDotSegments(path9);
       }
-      const segments = path8.split("/");
+      const segments = path9.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3715,8 +3715,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path8 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path8 && path8 !== "/" ? path8 : void 0;
+        const path9 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path9 && path9 !== "/" ? path9 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3775,7 +3775,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -3788,7 +3788,7 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -3832,7 +3832,7 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
+        http: http2,
         https,
         ws,
         wss,
@@ -7253,12 +7253,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs7, exportName) {
+    function addFormats(ajv, list, fs8, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs7[f]);
+        ajv.addFormat(f, fs8[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8267,8 +8267,8 @@ var require_safePathNames = __commonJS({
     })();
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.isSafePathName = isSafePathName;
-    var path8 = __importStar(__require("path"));
-    function isSafePathName(name, localPath = path8) {
+    var path9 = __importStar(__require("path"));
+    function isSafePathName(name, localPath = path9) {
       if (!name || name === "." || name === ".." || name.includes("/")) {
         return false;
       }
@@ -8926,8 +8926,8 @@ var require_Client = __commonJS({
       /**
        * Set the working directory.
        */
-      async cd(path8) {
-        const validPath = await this.protectWhitespace(path8);
+      async cd(path9) {
+        const validPath = await this.protectWhitespace(path9);
         return this.send("CWD " + validPath);
       }
       /**
@@ -8940,8 +8940,8 @@ var require_Client = __commonJS({
        * Get the last modified time of a file. This is not supported by every FTP server, in which case
        * calling this method will throw an exception.
        */
-      async lastMod(path8) {
-        const validPath = await this.protectWhitespace(path8);
+      async lastMod(path9) {
+        const validPath = await this.protectWhitespace(path9);
         const res = await this.send(`MDTM ${validPath}`);
         const date5 = res.message.slice(4);
         return (0, parseListMLSD_1.parseMLSxDate)(date5);
@@ -8949,8 +8949,8 @@ var require_Client = __commonJS({
       /**
        * Get the size of a file.
        */
-      async size(path8) {
-        const validPath = await this.protectWhitespace(path8);
+      async size(path9) {
+        const validPath = await this.protectWhitespace(path9);
         const command = `SIZE ${validPath}`;
         const res = await this.send(command);
         const size = parseInt(res.message.slice(4), 10);
@@ -8977,8 +8977,8 @@ var require_Client = __commonJS({
        * You can ignore FTP error return codes which won't throw an exception if e.g.
        * the file doesn't exist.
        */
-      async remove(path8, ignoreErrorCodes = false) {
-        const validPath = await this.protectWhitespace(path8);
+      async remove(path9, ignoreErrorCodes = false) {
+        const validPath = await this.protectWhitespace(path9);
         if (ignoreErrorCodes) {
           return this.sendIgnoringError(`DELE ${validPath}`);
         }
@@ -9137,8 +9137,8 @@ var require_Client = __commonJS({
        *
        * @param [path]  Path to remote file or directory.
        */
-      async list(path8 = "") {
-        const validPath = await this.protectWhitespace(path8);
+      async list(path9 = "") {
+        const validPath = await this.protectWhitespace(path9);
         let lastError;
         for (const candidate of this.availableListCommands) {
           const command = validPath === "" ? candidate : `${candidate} ${validPath}`;
@@ -9307,21 +9307,21 @@ var require_Client = __commonJS({
       /**
        * Remove an empty directory, will fail if not empty.
        */
-      async removeEmptyDir(path8) {
-        const validPath = await this.protectWhitespace(path8);
+      async removeEmptyDir(path9) {
+        const validPath = await this.protectWhitespace(path9);
         return this.send(`RMD ${validPath}`);
       }
       /**
        * FTP servers can't handle filenames that have leading whitespace. This method transforms
        * a given path to fix that issue for most cases.
        */
-      async protectWhitespace(path8) {
-        if (!path8.startsWith(" ")) {
-          return path8;
+      async protectWhitespace(path9) {
+        if (!path9.startsWith(" ")) {
+          return path9;
         }
         const pwd = await this.pwd();
         const absolutePathPrefix = pwd.endsWith("/") ? pwd : pwd + "/";
-        return absolutePathPrefix + path8;
+        return absolutePathPrefix + path9;
       }
       async _exitAtCurrentDirectory(func) {
         const userDir = await this.pwd();
@@ -9398,11 +9398,11 @@ var require_Client = __commonJS({
       }
     };
     exports.Client = Client3;
-    async function ensureLocalDirectory(path8) {
+    async function ensureLocalDirectory(path9) {
       try {
-        await fsStat(path8);
+        await fsStat(path9);
       } catch (_a3) {
-        await fsMkDir(path8, { recursive: true });
+        await fsMkDir(path9, { recursive: true });
       }
     }
     async function expectedBytesFromLocalFile(fd, options) {
@@ -12230,22 +12230,22 @@ var require_nacl_fast = __commonJS({
         randombytes = fn;
       };
       (function() {
-        var crypto = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
-        if (crypto && crypto.getRandomValues) {
+        var crypto2 = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
+        if (crypto2 && crypto2.getRandomValues) {
           var QUOTA = 65536;
           nacl.setPRNG(function(x, n) {
             var i, v = new Uint8Array(n);
             for (i = 0; i < n; i += QUOTA) {
-              crypto.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
+              crypto2.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
             }
             for (i = 0; i < n; i++) x[i] = v[i];
             cleanup(v);
           });
         } else if (typeof __require !== "undefined") {
-          crypto = __require("crypto");
-          if (crypto && crypto.randomBytes) {
+          crypto2 = __require("crypto");
+          if (crypto2 && crypto2.randomBytes) {
             nacl.setPRNG(function(x, n) {
-              var i, v = crypto.randomBytes(n);
+              var i, v = crypto2.randomBytes(n);
               for (i = 0; i < n; i++) x[i] = v[i];
               cleanup(v);
             });
@@ -13513,7 +13513,7 @@ var require_bcrypt_pbkdf = __commonJS({
 var require_constants = __commonJS({
   "node_modules/ssh2/lib/protocol/constants.js"(exports, module) {
     "use strict";
-    var crypto = __require("crypto");
+    var crypto2 = __require("crypto");
     var cpuInfo;
     try {
       cpuInfo = __require("cpu-features")();
@@ -13521,21 +13521,21 @@ var require_constants = __commonJS({
     }
     var { bindingAvailable, CIPHER_INFO, MAC_INFO } = require_crypto();
     var eddsaSupported = (() => {
-      if (typeof crypto.sign === "function" && typeof crypto.verify === "function") {
+      if (typeof crypto2.sign === "function" && typeof crypto2.verify === "function") {
         const key = "-----BEGIN PRIVATE KEY-----\r\nMC4CAQAwBQYDK2VwBCIEIHKj+sVa9WcD/q2DJUJaf43Kptc8xYuUQA4bOFj9vC8T\r\n-----END PRIVATE KEY-----";
         const data = Buffer.from("a");
         let sig;
         let verified;
         try {
-          sig = crypto.sign(null, data, key);
-          verified = crypto.verify(null, data, key, sig);
+          sig = crypto2.sign(null, data, key);
+          verified = crypto2.verify(null, data, key, sig);
         } catch {
         }
         return Buffer.isBuffer(sig) && sig.length === 64 && verified === true;
       }
       return false;
     })();
-    var curve25519Supported = typeof crypto.diffieHellman === "function" && typeof crypto.generateKeyPairSync === "function" && typeof crypto.createPublicKey === "function";
+    var curve25519Supported = typeof crypto2.diffieHellman === "function" && typeof crypto2.generateKeyPairSync === "function" && typeof crypto2.createPublicKey === "function";
     var DEFAULT_KEX = [
       // https://tools.ietf.org/html/rfc5656#section-10.1
       "ecdh-sha2-nistp256",
@@ -13578,7 +13578,7 @@ var require_constants = __commonJS({
       "ssh-dss"
     ]);
     var canUseCipher = (() => {
-      const ciphers = crypto.getCiphers();
+      const ciphers = crypto2.getCiphers();
       return (name) => ciphers.includes(CIPHER_INFO[name].sslName);
     })();
     var DEFAULT_CIPHER = [
@@ -13616,7 +13616,7 @@ var require_constants = __commonJS({
       "arcfour"
     ].filter(canUseCipher));
     var canUseMAC = (() => {
-      const hashes = crypto.getHashes();
+      const hashes = crypto2.getHashes();
       return (name) => hashes.includes(MAC_INFO[name].sslName);
     })();
     var DEFAULT_MAC = [
@@ -17219,7 +17219,7 @@ var require_agent = __commonJS({
     var { Duplex } = __require("stream");
     var { resolve } = __require("path");
     var { readFile } = __require("fs");
-    var { execFile, spawn } = __require("child_process");
+    var { execFile, spawn: spawn2 } = __require("child_process");
     var { isParsedKey, parseKey } = require_keyParser();
     var {
       makeBufferParser,
@@ -17396,7 +17396,7 @@ var require_agent = __commonJS({
             return cb(new Error("Unexpected multiple agent requests"));
           this.buffer = null;
           let error62;
-          const proc = this.proc = spawn(EXEPATH, [data.length]);
+          const proc = this.proc = spawn2(EXEPATH, [data.length]);
           proc.stdout.on("data", (data2) => {
             this.push(data2);
           });
@@ -17519,11 +17519,11 @@ var require_agent = __commonJS({
       };
     })();
     var WINDOWS_PIPE_REGEX = /^[/\\][/\\]\.[/\\]pipe[/\\].+/;
-    function createAgent(path8) {
-      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path8)) {
-        return path8 === "pageant" ? new PageantAgent() : new CygwinAgent(path8);
+    function createAgent(path9) {
+      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path9)) {
+        return path9 === "pageant" ? new PageantAgent() : new CygwinAgent(path9);
       }
-      return new OpenSSHAgent(path8);
+      return new OpenSSHAgent(path9);
     }
     var AgentProtocol = (() => {
       const SSH_AGENTC_REQUEST_IDENTITIES = 11;
@@ -22498,8 +22498,8 @@ var require_SFTP = __commonJS({
   "node_modules/ssh2/lib/protocol/SFTP.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events");
-    var fs7 = __require("fs");
-    var { constants: constants2 } = fs7;
+    var fs8 = __require("fs");
+    var { constants: constants2 } = fs8;
     var {
       Readable: ReadableStream,
       Writable: WritableStream
@@ -22767,17 +22767,17 @@ var require_SFTP = __commonJS({
       // ===========================================================================
       // Client-specific ===========================================================
       // ===========================================================================
-      createReadStream(path8, options) {
+      createReadStream(path9, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new ReadStream(this, path8, options);
+        return new ReadStream(this, path9, options);
       }
-      createWriteStream(path8, options) {
+      createWriteStream(path9, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new WriteStream(this, path8, options);
+        return new WriteStream(this, path9, options);
       }
-      open(path8, flags_, attrs, cb) {
+      open(path9, flags_, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         if (typeof attrs === "function") {
@@ -22796,7 +22796,7 @@ var require_SFTP = __commonJS({
           attrsFlags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -22804,7 +22804,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         writeUInt32BE(buf, attrsFlags, p += 4);
         if (attrsLen) {
@@ -22928,14 +22928,14 @@ var require_SFTP = __commonJS({
       fastGet(remotePath, localPath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(this, fs7, remotePath, localPath, opts, cb);
+        fastXfer(this, fs8, remotePath, localPath, opts, cb);
       }
       fastPut(localPath, remotePath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(fs7, this, localPath, remotePath, opts, cb);
+        fastXfer(fs8, this, localPath, remotePath, opts, cb);
       }
-      readFile(path8, options, callback_) {
+      readFile(path9, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -23008,13 +23008,13 @@ var require_SFTP = __commonJS({
             return callback && callback(er, buffer);
           });
         };
-        this.open(path8, flag, 438, (er, handle_) => {
+        this.open(path9, flag, 438, (er, handle_) => {
           if (er)
             return callback && callback(er);
           handle = handle_;
           const tryStat = (er2, st) => {
             if (er2) {
-              this.stat(path8, (er_, st_) => {
+              this.stat(path9, (er_, st_) => {
                 if (er_) {
                   return this.close(handle, () => {
                     callback && callback(er2);
@@ -23035,7 +23035,7 @@ var require_SFTP = __commonJS({
           this.fstat(handle, tryStat);
         });
       }
-      writeFile(path8, data, options, callback_) {
+      writeFile(path9, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -23054,7 +23054,7 @@ var require_SFTP = __commonJS({
         if (options.encoding && !Buffer.isEncoding(options.encoding))
           throw new Error(`Unknown encoding: ${options.encoding}`);
         const flag = options.flag || "w";
-        this.open(path8, flag, options.mode, (openErr, handle) => {
+        this.open(path9, flag, options.mode, (openErr, handle) => {
           if (openErr) {
             callback && callback(openErr);
           } else {
@@ -23063,7 +23063,7 @@ var require_SFTP = __commonJS({
             if (position === null) {
               const tryStat = (er, st) => {
                 if (er) {
-                  this.stat(path8, (er_, st_) => {
+                  this.stat(path9, (er_, st_) => {
                     if (er_) {
                       return this.close(handle, () => {
                         callback && callback(er);
@@ -23082,7 +23082,7 @@ var require_SFTP = __commonJS({
           }
         });
       }
-      appendFile(path8, data, options, callback_) {
+      appendFile(path9, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -23100,12 +23100,12 @@ var require_SFTP = __commonJS({
           throw new TypeError("Bad arguments");
         if (!options.flag)
           options = Object.assign({ flag: "a" }, options);
-        this.writeFile(path8, data, options, callback);
+        this.writeFile(path9, data, options, callback);
       }
-      exists(path8, cb) {
+      exists(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        this.stat(path8, (err) => {
+        this.stat(path9, (err) => {
           cb && cb(err ? false : true);
         });
       }
@@ -23148,7 +23148,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} RENAME`
         );
       }
-      mkdir(path8, attrs, cb) {
+      mkdir(path9, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -23162,7 +23162,7 @@ var require_SFTP = __commonJS({
           flags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23170,7 +23170,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -23186,10 +23186,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} MKDIR`
         );
       }
-      rmdir(path8, cb) {
+      rmdir(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23197,7 +23197,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
@@ -23287,10 +23287,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} FSTAT`
         );
       }
-      stat(path8, cb) {
+      stat(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23298,17 +23298,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} STAT`
         );
       }
-      lstat(path8, cb) {
+      lstat(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23316,17 +23316,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} LSTAT`
         );
       }
-      opendir(path8, cb) {
+      opendir(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23334,14 +23334,14 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} OPENDIR`
         );
       }
-      setstat(path8, attrs, cb) {
+      setstat(path9, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -23353,7 +23353,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23361,7 +23361,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -23421,8 +23421,8 @@ var require_SFTP = __commonJS({
           mtime: toUnixTimestamp(mtime)
         }, cb);
       }
-      utimes(path8, atime, mtime, cb) {
-        return this.setstat(path8, {
+      utimes(path9, atime, mtime, cb) {
+        return this.setstat(path9, {
           atime: toUnixTimestamp(atime),
           mtime: toUnixTimestamp(mtime)
         }, cb);
@@ -23433,8 +23433,8 @@ var require_SFTP = __commonJS({
           gid
         }, cb);
       }
-      chown(path8, uid, gid, cb) {
-        return this.setstat(path8, {
+      chown(path9, uid, gid, cb) {
+        return this.setstat(path9, {
           uid,
           gid
         }, cb);
@@ -23444,15 +23444,15 @@ var require_SFTP = __commonJS({
           mode
         }, cb);
       }
-      chmod(path8, mode, cb) {
-        return this.setstat(path8, {
+      chmod(path9, mode, cb) {
+        return this.setstat(path9, {
           mode
         }, cb);
       }
-      readlink(path8, cb) {
+      readlink(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23460,7 +23460,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -23505,10 +23505,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} SYMLINK`
         );
       }
-      realpath(path8, cb) {
+      realpath(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23516,7 +23516,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -23561,13 +23561,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${which} posix-rename@openssh.com`);
         }
       }
-      ext_openssh_statvfs(path8, cb) {
+      ext_openssh_statvfs(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["statvfs@openssh.com"];
         if (!ext || ext !== "2")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 19 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23577,7 +23577,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 19, p);
         buf.utf8Write("statvfs@openssh.com", p += 4, 19);
         writeUInt32BE(buf, pathLen, p += 19);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = { extended: "statvfs@openssh.com", cb };
         const isBuffered = sendOrBuffer(this, buf);
         if (this._debug) {
@@ -23663,7 +23663,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} fsync@openssh.com`
         );
       }
-      ext_openssh_lsetstat(path8, attrs, cb) {
+      ext_openssh_lsetstat(path9, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["lsetstat@openssh.com"];
@@ -23678,7 +23678,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 20 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23688,7 +23688,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 20, p);
         buf.utf8Write("lsetstat@openssh.com", p += 4, 20);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -23705,13 +23705,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${status} lsetstat@openssh.com`);
         }
       }
-      ext_openssh_expandPath(path8, cb) {
+      ext_openssh_expandPath(path9, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["expand-path@openssh.com"];
         if (ext !== "1")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path8);
+        const pathLen = Buffer.byteLength(path9);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 23 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -23721,7 +23721,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 23, p);
         buf.utf8Write("expand-path@openssh.com", p += 4, 23);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path8, p += 4, pathLen);
+        buf.utf8Write(path9, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -24194,13 +24194,13 @@ var require_SFTP = __commonJS({
             if (--left === 0)
               cb(err);
           };
-          if (srcHandle && (src === fs7 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs8 || src.outgoing.state === "open"))
             ++left;
-          if (dstHandle && (dst === fs7 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs8 || dst.outgoing.state === "open"))
             ++left;
-          if (srcHandle && (src === fs7 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs8 || src.outgoing.state === "open"))
             src.close(srcHandle, cbfinal);
-          if (dstHandle && (dst === fs7 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs8 || dst.outgoing.state === "open"))
             dst.close(dstHandle, cbfinal);
         } else {
           cb(err);
@@ -24216,7 +24216,7 @@ var require_SFTP = __commonJS({
           tryStat(null, { size: fileSize });
         function tryStat(err2, attrs) {
           if (err2) {
-            if (src !== fs7) {
+            if (src !== fs8) {
               src.stat(srcPath, (err_, attrs_) => {
                 if (err_)
                   return onerror(err2);
@@ -24999,12 +24999,12 @@ var require_SFTP = __commonJS({
       [REQUEST.LSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed LSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received LSTAT (id:${reqID})`);
-        if (!sftp.emit("LSTAT", reqID, path8)) {
+        if (!sftp.emit("LSTAT", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -25023,13 +25023,13 @@ var require_SFTP = __commonJS({
       [REQUEST.SETSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed SETSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received SETSTAT (id:${reqID})`);
-        if (!sftp.emit("SETSTAT", reqID, path8, attrs)) {
+        if (!sftp.emit("SETSTAT", reqID, path9, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -25051,12 +25051,12 @@ var require_SFTP = __commonJS({
       [REQUEST.OPENDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed OPENDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received OPENDIR (id:${reqID})`);
-        if (!sftp.emit("OPENDIR", reqID, path8)) {
+        if (!sftp.emit("OPENDIR", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -25075,63 +25075,63 @@ var require_SFTP = __commonJS({
       [REQUEST.REMOVE]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed REMOVE packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received REMOVE (id:${reqID})`);
-        if (!sftp.emit("REMOVE", reqID, path8)) {
+        if (!sftp.emit("REMOVE", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.MKDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed MKDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received MKDIR (id:${reqID})`);
-        if (!sftp.emit("MKDIR", reqID, path8, attrs)) {
+        if (!sftp.emit("MKDIR", reqID, path9, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.RMDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed RMDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received RMDIR (id:${reqID})`);
-        if (!sftp.emit("RMDIR", reqID, path8)) {
+        if (!sftp.emit("RMDIR", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.REALPATH]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed REALPATH packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received REALPATH (id:${reqID})`
         );
-        if (!sftp.emit("REALPATH", reqID, path8)) {
+        if (!sftp.emit("REALPATH", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.STAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed STAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received STAT (id:${reqID})`);
-        if (!sftp.emit("STAT", reqID, path8)) {
+        if (!sftp.emit("STAT", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -25151,14 +25151,14 @@ var require_SFTP = __commonJS({
       [REQUEST.READLINK]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path8 = bufferParser.readString(true);
+        const path9 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path8 === void 0)
+        if (path9 === void 0)
           return doFatalSFTPError(sftp, "Malformed READLINK packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received READLINK (id:${reqID})`
         );
-        if (!sftp.emit("READLINK", reqID, path8)) {
+        if (!sftp.emit("READLINK", reqID, path9)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -25229,7 +25229,7 @@ var require_SFTP = __commonJS({
     function roundUpToMultipleOf8(n) {
       return n + 7 & ~7;
     }
-    function ReadStream(sftp, path8, options) {
+    function ReadStream(sftp, path9, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -25243,7 +25243,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       ReadableStream.call(this, options);
-      this.path = path8;
+      this.path = path9;
       this.flags = options.flags === void 0 ? "r" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -25374,7 +25374,7 @@ var require_SFTP = __commonJS({
       },
       configurable: true
     });
-    function WriteStream(sftp, path8, options) {
+    function WriteStream(sftp, path9, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -25386,7 +25386,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       WritableStream.call(this, options);
-      this.path = path8;
+      this.path = path9;
       this.flags = options.flags === void 0 ? "w" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -33029,7 +33029,8 @@ var require_concat_stream = __commonJS({
 });
 
 // src/index.ts
-import path7 from "node:path";
+import path8 from "node:path";
+import { spawn } from "node:child_process";
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -33405,8 +33406,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path8, errorMaps, issueData } = params;
-  const fullPath = [...path8, ...issueData.path || []];
+  const { data, path: path9, errorMaps, issueData } = params;
+  const fullPath = [...path9, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -33521,11 +33522,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path8, key) {
+  constructor(parent, value, path9, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path8;
+    this._path = path9;
     this._key = key;
   }
   get path() {
@@ -37480,10 +37481,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path8) {
-  if (!path8)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path8.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -37823,11 +37824,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path8, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path8);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -38289,16 +38290,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -38337,17 +38338,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -38386,8 +38387,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path8) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -53938,11 +53939,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path8) {
-  if (path8.length === 0) {
+function getDotPath(path9) {
+  if (path9.length === 0) {
     return "object root";
   }
-  return path8.reduce((acc, seg, index) => {
+  return path9.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -56169,13 +56170,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path8 = ref.slice(1).split("/").filter(Boolean);
-  if (path8.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path8[0] === defsKey) {
-    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -62561,12 +62562,280 @@ function resoudreSite(config2, nom) {
   return site2;
 }
 
+// src/formulaire.ts
+import crypto from "node:crypto";
+import http from "node:http";
+
+// src/reglages.ts
+import fs2 from "node:fs/promises";
+import path2 from "node:path";
+async function lireDonnees(fichier) {
+  let brut;
+  try {
+    brut = await fs2.readFile(fichier, "utf8");
+  } catch {
+    return null;
+  }
+  let donnees;
+  try {
+    donnees = JSON.parse(brut.replace(/^﻿/, ""));
+  } catch {
+    throw new Error(
+      `Le fichier ${fichier} existe mais n'est pas du JSON valide ; il n'a pas \xE9t\xE9 modifi\xE9. Ouvrez-le pour le corriger (guillemets, virgules, accolades).`
+    );
+  }
+  if (typeof donnees !== "object" || donnees === null || typeof donnees.sites !== "object" || donnees.sites === null)
+    throw new Error(`Le fichier ${fichier} n'a pas d'objet "sites" ; il n'a pas \xE9t\xE9 modifi\xE9.`);
+  return donnees;
+}
+async function enregistrerSite(fichier, a, motDePasse) {
+  if (!/^[\w.-]+$/.test(a.nom))
+    throw new Error("Le nom du site ne doit contenir que des lettres, chiffres, tirets, points ou soulign\xE9s.");
+  const donnees = await lireDonnees(fichier) ?? { sites: {} };
+  const existant = donnees.sites[a.nom] ?? {};
+  const site2 = { ...existant, protocole: a.protocole, hote: a.hote, utilisateur: a.utilisateur };
+  if (a.port !== void 0) site2.port = a.port;
+  else delete site2.port;
+  if (a.racine !== void 0) site2.racine = a.racine;
+  if (a.url !== void 0) site2.url = a.url;
+  if (motDePasse) site2.motDePasse = motDePasse;
+  else if (site2.motDePasse === void 0 && site2.cleePrivee === void 0) site2.motDePasse = MOT_DE_PASSE_FICTIF;
+  donnees.sites[a.nom] = site2;
+  if (a.parDefaut || !donnees.defaut) donnees.defaut = a.nom;
+  await fs2.mkdir(path2.dirname(fichier), { recursive: true });
+  await fs2.writeFile(fichier, JSON.stringify(donnees, null, 2) + "\n", "utf8");
+  return { nouveau: Object.keys(existant).length === 0, aRemplir: site2.motDePasse === MOT_DE_PASSE_FICTIF };
+}
+async function lireSiteSansSecret(fichier, nom) {
+  const donnees = await lireDonnees(fichier);
+  if (!donnees) return null;
+  const choisi = nom ?? donnees.defaut ?? Object.keys(donnees.sites)[0];
+  const s = choisi ? donnees.sites[choisi] : void 0;
+  if (!s) return null;
+  const texte = (v) => typeof v === "string" ? v : void 0;
+  const mdp = texte(s.motDePasse);
+  return {
+    nom: choisi,
+    protocole: ["ftp", "ftps", "sftp"].includes(String(s.protocole)) ? s.protocole : "ftp",
+    hote: texte(s.hote) ?? "",
+    port: typeof s.port === "number" ? s.port : void 0,
+    utilisateur: texte(s.utilisateur) ?? "",
+    racine: texte(s.racine),
+    url: texte(s.url),
+    aUnMotDePasse: Boolean(mdp && mdp !== MOT_DE_PASSE_FICTIF || s.cleePrivee)
+  };
+}
+function nomDepuisUrl(url2) {
+  const hote = url2.trim().replace(/^[a-z]+:\/\//i, "").split(/[/?#:]/)[0].replace(/^www\./i, "");
+  const nom = hote.split(".")[0].toLowerCase().replace(/[^\w-]/g, "");
+  return nom || "monsite";
+}
+
+// src/secrets.ts
+function masquer(texte, secrets) {
+  let r = texte;
+  for (const s of secrets) {
+    if (!s || s.length < 3) continue;
+    r = r.split(s).join("***");
+  }
+  return r;
+}
+
+// src/formulaire.ts
+var echapper = (s) => (s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var STYLE = `
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f5f7;color:#1d1f23;margin:0;padding:32px 16px}
+main{max-width:520px;margin:0 auto;background:#fff;border-radius:14px;padding:28px 28px 24px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{font-size:22px;margin:0 0 6px}p.sous{color:#5b6070;margin:0 0 22px}
+label{display:block;font-weight:600;margin:16px 0 6px}small{display:block;color:#6b7080;font-weight:400;margin-top:2px}
+input,select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c9ccd4;border-radius:8px;font-size:15px}
+input:focus,select:focus{outline:2px solid #3b6fe0;border-color:#3b6fe0}
+button{margin-top:24px;width:100%;padding:12px;border:0;border-radius:8px;background:#3b6fe0;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button:hover{background:#2f5cc4}
+.aide{background:#eef3ff;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.erreur{background:#fdecec;color:#8a1c1c;border-radius:10px;padding:12px 14px;margin-bottom:8px;white-space:pre-wrap}
+.ok{font-size:48px;text-align:center;margin:8px 0}
+details{margin-top:18px}summary{cursor:pointer;color:#3b6fe0}
+`;
+function page(titre, corps) {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title><style>${STYLE}</style></head><body><main>${corps}</main></body></html>`;
+}
+function pageFormulaire(v, opts) {
+  const proto = v.protocole ?? "ftp";
+  const option = (val, libelle) => `<option value="${val}"${proto === val ? " selected" : ""}>${libelle}</option>`;
+  return page(
+    "Connecter mon site \xE0 Claude",
+    `<h1>Connecter mon site \xE0 Claude</h1>
+<p class="sous">Ces informations restent sur votre ordinateur. Claude ne voit jamais votre mot de passe.</p>
+${opts.erreur ? `<div class="erreur">${echapper(opts.erreur)}</div>` : ""}
+<div class="aide"><b>O\xF9 trouver ces informations chez OVH ?</b><br>Espace client OVHcloud \u2192 <b>Web Cloud</b> \u2192 <b>H\xE9bergements</b> \u2192 votre h\xE9bergement \u2192 onglet <b>FTP - SSH</b>. Vous y verrez le serveur FTP et l'identifiant, et un bouton pour changer le mot de passe si vous l'avez oubli\xE9.</div>
+<form method="post">
+<input type="hidden" name="nom" value="${echapper(v.nom)}">
+<label for="url">Adresse de votre site<small>Par exemple : www.monsite.fr</small></label>
+<input id="url" name="url" value="${echapper(v.url)}" placeholder="www.monsite.fr" autocomplete="url">
+<label for="hote">Serveur FTP<small>Par exemple : ftp.cluster0XX.hosting.ovh.net</small></label>
+<input id="hote" name="hote" value="${echapper(v.hote)}" required autocomplete="off">
+<label for="utilisateur">Identifiant FTP</label>
+<input id="utilisateur" name="utilisateur" value="${echapper(v.utilisateur)}" required autocomplete="username">
+<label for="motDePasse">Mot de passe FTP${opts.aUnMotDePasse ? "<small>Laissez vide pour garder le mot de passe d\xE9j\xE0 enregistr\xE9.</small>" : ""}</label>
+<input id="motDePasse" name="motDePasse" type="password" ${opts.aUnMotDePasse ? "" : "required"} autocomplete="current-password">
+<details><summary>Options avanc\xE9es</summary>
+<label for="protocole">Protocole</label>
+<select id="protocole" name="protocole">${option("ftp", "FTP (toutes les offres OVH)")}${option("ftps", "FTPS (FTP chiffr\xE9)")}${option("sftp", "SFTP (offres Pro et plus, port 22)")}</select>
+<label for="racine">Dossier du site sur le serveur<small>Chez OVH : /www</small></label>
+<input id="racine" name="racine" value="${echapper(v.racine ?? "/www")}">
+<label for="port">Port<small>Laissez vide : 21 en FTP, 22 en SFTP</small></label>
+<input id="port" name="port" value="${echapper(v.port)}" inputmode="numeric">
+</details>
+<button type="submit">Connecter mon site</button>
+</form>`
+  );
+}
+function pageSucces(nom, resume) {
+  return page(
+    "Site connect\xE9",
+    `<div class="ok">\u2705</div><h1 style="text-align:center">C'est connect\xE9 !</h1>
+<p class="sous" style="text-align:center">Le site \xAB ${echapper(nom)} \xBB est reli\xE9 \xE0 Claude (${echapper(resume)}).<br>Vous pouvez fermer cette page et retourner dans Claude.</p>`
+  );
+}
+async function lireCorps(req) {
+  let t = "";
+  for await (const morceau of req) {
+    t += morceau;
+    if (t.length > 2e4) throw new Error("Formulaire trop long.");
+  }
+  return new URLSearchParams(t);
+}
+async function lancerFormulaire(o) {
+  const jeton = crypto.randomBytes(24).toString("base64url");
+  let finir;
+  const termine = new Promise((ok) => finir = ok);
+  let fini = false;
+  const serveur2 = http.createServer(async (req, res) => {
+    const envoyer = (statut, html) => {
+      res.writeHead(statut, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer"
+      });
+      res.end(html);
+    };
+    try {
+      const portLocal = serveur2.address().port;
+      if (req.headers.host !== `127.0.0.1:${portLocal}` && req.headers.host !== `localhost:${portLocal}`)
+        return envoyer(403, page("Refus\xE9", "<p>Acc\xE8s refus\xE9.</p>"));
+      if (req.url !== `/${jeton}`) return envoyer(404, page("Introuvable", "<p>Page introuvable.</p>"));
+      if (fini) return envoyer(410, page("Termin\xE9", "<p>Ce formulaire est ferm\xE9. Redemandez \xE0 Claude de connecter votre site.</p>"));
+      const existant = await lireSiteSansSecret(o.fichier, o.nom).catch(() => null);
+      if (req.method === "GET") {
+        return envoyer(
+          200,
+          pageFormulaire(
+            existant ? { ...existant, port: existant.port ? String(existant.port) : "" } : { nom: o.nom },
+            { aUnMotDePasse: existant?.aUnMotDePasse ?? false }
+          )
+        );
+      }
+      if (req.method !== "POST") return envoyer(405, page("Refus\xE9", "<p>M\xE9thode non permise.</p>"));
+      const p = await lireCorps(req);
+      const champ = (n) => (p.get(n) ?? "").trim();
+      const valeurs = {
+        nom: champ("nom"),
+        url: champ("url"),
+        hote: champ("hote"),
+        utilisateur: champ("utilisateur"),
+        protocole: champ("protocole") || "ftp",
+        racine: champ("racine") || "/www",
+        port: champ("port")
+      };
+      const motDePasse = p.get("motDePasse") ?? "";
+      const nom = valeurs.nom || nomDepuisUrl(valeurs.url ?? "");
+      const dejaEnregistre = existant && existant.nom === nom && existant.aUnMotDePasse;
+      const refaire = (erreur) => envoyer(200, pageFormulaire({ ...valeurs, nom: valeurs.nom }, { erreur, aUnMotDePasse: Boolean(dejaEnregistre) }));
+      if (!valeurs.hote) return refaire("Indiquez le serveur FTP.");
+      if (!valeurs.utilisateur) return refaire("Indiquez l'identifiant FTP.");
+      if (!["ftp", "ftps", "sftp"].includes(valeurs.protocole)) return refaire("Protocole inconnu.");
+      const port = valeurs.port ? Number(valeurs.port) : void 0;
+      if (port !== void 0 && !(Number.isInteger(port) && port > 0 && port < 65536)) return refaire("Le port doit \xEAtre un nombre.");
+      let mdp = motDePasse;
+      if (!mdp && dejaEnregistre) {
+        try {
+          const ancien = chargerConfig(o.fichier).sites[nom]?.motDePasse;
+          if (ancien && ancien !== MOT_DE_PASSE_FICTIF) mdp = ancien;
+        } catch {
+        }
+      }
+      if (!mdp) return refaire("Indiquez le mot de passe FTP.");
+      const protocole = valeurs.protocole;
+      let url3 = valeurs.url;
+      if (url3 && !/^[a-z]+:\/\//i.test(url3)) url3 = "https://" + url3;
+      url3 = url3?.replace(/\/+$/, "") || void 0;
+      const racine = ("/" + valeurs.racine.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")).replace(/^\/$/, "/");
+      const site2 = {
+        nom,
+        protocole,
+        hote: valeurs.hote,
+        port: port ?? (protocole === "sftp" ? 22 : 21),
+        utilisateur: valeurs.utilisateur,
+        motDePasse: mdp,
+        racine,
+        url: url3
+      };
+      let resume;
+      try {
+        resume = await o.tester(site2);
+      } catch (e) {
+        const msg = masquer(e instanceof Error ? e.message : String(e), [mdp]);
+        return refaire(
+          `La connexion n'a pas march\xE9 :
+${msg}
+
+V\xE9rifiez le serveur, l'identifiant et le mot de passe. Si votre offre ne propose pas ce protocole, essayez \xAB FTP \xBB dans les options avanc\xE9es.`
+        );
+      }
+      const champs = { nom, protocole, hote: site2.hote, port, utilisateur: site2.utilisateur, racine, url: url3 };
+      await enregistrerSite(o.fichier, champs, mdp);
+      fini = true;
+      envoyer(200, pageSucces(nom, resume));
+      finir({ ok: true, nom, resume });
+      setTimeout(() => void fermer(), 1e3).unref();
+    } catch (e) {
+      envoyer(500, page("Erreur", `<div class="erreur">${echapper(masquer(String(e.message), []))}</div>`));
+    }
+  });
+  await new Promise((ok) => serveur2.listen(0, "127.0.0.1", ok));
+  const url2 = `http://127.0.0.1:${serveur2.address().port}/${jeton}`;
+  const minuteur = setTimeout(() => {
+    if (!fini) {
+      fini = true;
+      finir({ ok: false, raison: "Le formulaire a expir\xE9 sans \xEAtre rempli." });
+    }
+    void fermer();
+  }, o.delaiMs ?? 15 * 6e4);
+  minuteur.unref();
+  let ferme = false;
+  async function fermer() {
+    if (ferme) return;
+    ferme = true;
+    clearTimeout(minuteur);
+    if (!fini) {
+      fini = true;
+      finir({ ok: false, raison: "Le formulaire a \xE9t\xE9 ferm\xE9." });
+    }
+    serveur2.closeAllConnections?.();
+    await new Promise((ok) => serveur2.close(() => ok()));
+  }
+  o.ouvrirNavigateur?.(url2);
+  return { url: url2, termine, fermer };
+}
+
 // src/outils.ts
-import fs3 from "node:fs/promises";
-import path4 from "node:path";
+import fs4 from "node:fs/promises";
+import path5 from "node:path";
 
 // src/chemins.ts
-import path2 from "node:path";
+import path3 from "node:path";
 var ErreurChemin = class extends Error {
   constructor(message) {
     super(message);
@@ -62579,11 +62848,11 @@ function resoudreChemin(racine, chemin2) {
     brut = brut.slice(racine.length);
   }
   const relatif = brut.replace(/^\/+/, "");
-  const norm = path2.posix.normalize(relatif === "" ? "." : relatif);
+  const norm = path3.posix.normalize(relatif === "" ? "." : relatif);
   if (racine !== "/" && (norm === ".." || norm.startsWith("../"))) {
     throw new ErreurChemin(`Chemin refus\xE9 : "${chemin2}" sort du dossier du site (${racine}).`);
   }
-  const absolu = path2.posix.normalize(path2.posix.join(racine, norm));
+  const absolu = path3.posix.normalize(path3.posix.join(racine, norm));
   const sansSlash = absolu.length > 1 && absolu.endsWith("/") ? absolu.slice(0, -1) : absolu;
   if (racine !== "/" && sansSlash !== racine && !sansSlash.startsWith(racine + "/")) {
     throw new ErreurChemin(`Chemin refus\xE9 : "${chemin2}" sort du dossier du site (${racine}).`);
@@ -62591,18 +62860,8 @@ function resoudreChemin(racine, chemin2) {
   return sansSlash;
 }
 function cheminRelatif(racine, absolu) {
-  const r = path2.posix.relative(racine, absolu);
+  const r = path3.posix.relative(racine, absolu);
   return r === "" ? "." : r;
-}
-
-// src/secrets.ts
-function masquer(texte, secrets) {
-  let r = texte;
-  for (const s of secrets) {
-    if (!s || s.length < 3) continue;
-    r = r.split(s).join("***");
-  }
-  return r;
 }
 
 // src/encodage.ts
@@ -62646,8 +62905,8 @@ function encoder(texte, encodage) {
 }
 
 // src/sauvegardes.ts
-import fs2 from "node:fs/promises";
-import path3 from "node:path";
+import fs3 from "node:fs/promises";
+import path4 from "node:path";
 var deux = (n) => String(n).padStart(2, "0");
 function horodatage(d) {
   return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}_${deux(d.getHours())}-${deux(d.getMinutes())}-${deux(d.getSeconds())}-${String(d.getMilliseconds()).padStart(3, "0")}`;
@@ -62658,22 +62917,22 @@ function cheminLocalSur(chemin2) {
 var Sauvegardes = class {
   dossier;
   constructor(dossierBase, nomSite) {
-    this.dossier = path3.join(dossierBase, nomSite.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_"));
+    this.dossier = path4.join(dossierBase, nomSite.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_"));
   }
   get journal() {
-    return path3.join(this.dossier, "journal.jsonl");
+    return path4.join(this.dossier, "journal.jsonl");
   }
   fichier(id, chemin2) {
-    return path3.join(this.dossier, id, ...cheminLocalSur(chemin2));
+    return path4.join(this.dossier, id, ...cheminLocalSur(chemin2));
   }
   async sauvegarder(chemin2, contenu, action) {
-    await fs2.mkdir(this.dossier, { recursive: true });
+    await fs3.mkdir(this.dossier, { recursive: true });
     const date5 = /* @__PURE__ */ new Date();
     const base = horodatage(date5);
     let id = base;
     for (let n = 2; ; n++) {
       try {
-        await fs2.mkdir(path3.join(this.dossier, id));
+        await fs3.mkdir(path4.join(this.dossier, id));
         break;
       } catch (e) {
         if (e.code !== "EEXIST") throw e;
@@ -62681,16 +62940,16 @@ var Sauvegardes = class {
       }
     }
     const f = this.fichier(id, chemin2);
-    await fs2.mkdir(path3.dirname(f), { recursive: true });
-    await fs2.writeFile(f, contenu);
+    await fs3.mkdir(path4.dirname(f), { recursive: true });
+    await fs3.writeFile(f, contenu);
     const entree = { id, date: date5.toISOString(), action, chemin: chemin2, taille: contenu.length };
-    await fs2.appendFile(this.journal, JSON.stringify(entree) + "\n", "utf8");
+    await fs3.appendFile(this.journal, JSON.stringify(entree) + "\n", "utf8");
     return entree;
   }
   async lister(chemin2) {
     let brut;
     try {
-      brut = await fs2.readFile(this.journal, "utf8");
+      brut = await fs3.readFile(this.journal, "utf8");
     } catch {
       return [];
     }
@@ -62708,7 +62967,7 @@ var Sauvegardes = class {
     const entree = (await this.lister()).find((e) => e.id === id);
     if (!entree) throw new Error(`Sauvegarde "${id}" introuvable. Utilisez lister_sauvegardes pour voir les identifiants.`);
     try {
-      return { entree, contenu: await fs2.readFile(this.fichier(id, entree.chemin)) };
+      return { entree, contenu: await fs3.readFile(this.fichier(id, entree.chemin)) };
     } catch {
       throw new Error(`Sauvegarde "${id}" introuvable sur le disque (fichier supprim\xE9 ?).`);
     }
@@ -62787,7 +63046,7 @@ Voir : ${site2.url}/${rel.split("/").map(encodeURIComponent).join("/")}` : "";
         const lignes = noms.map((n) => {
           const s = config2.sites[n];
           const defaut = config2.defaut === n || !config2.defaut && noms.length === 1 ? " (par d\xE9faut)" : "";
-          const aRemplir = s.motDePasse === MOT_DE_PASSE_FICTIF || !s.motDePasse && !s.cleePrivee ? " \u2014 mot de passe \xE0 remplir dans sites.json" : "";
+          const aRemplir = s.motDePasse === MOT_DE_PASSE_FICTIF || !s.motDePasse && !s.cleePrivee ? " \u2014 mot de passe \xE0 remplir (appelle connecter_site)" : "";
           return `- ${n}${defaut} : ${s.protocole}://${s.hote}:${s.port}, dossier ${s.racine}${s.url ? ", " + s.url : ""}${aRemplir}`;
         });
         return { texte: `Sites configur\xE9s :
@@ -62799,37 +63058,9 @@ ${lignes.join("\n")}` };
     async configurer_site(a) {
       const fichier = ctx.cheminConfig ?? cheminConfig();
       try {
-        if (!/^[\w.-]+$/.test(a.nom)) throw new Error("Le nom du site ne doit contenir que des lettres, chiffres, tirets, points ou soulign\xE9s.");
-        let donnees = { sites: {} };
-        let brut;
-        try {
-          brut = await fs3.readFile(fichier, "utf8");
-        } catch {
-        }
-        if (brut !== void 0) {
-          try {
-            donnees = JSON.parse(brut.replace(/^\uFEFF/, ""));
-          } catch {
-            throw new Error(`Le fichier ${fichier} existe mais n'est pas du JSON valide ; il n'a pas \xE9t\xE9 modifi\xE9. Ouvrez-le pour le corriger (guillemets, virgules, accolades).`);
-          }
-          if (typeof donnees !== "object" || donnees === null || typeof donnees.sites !== "object" || donnees.sites === null)
-            throw new Error(`Le fichier ${fichier} n'a pas d'objet "sites" ; il n'a pas \xE9t\xE9 modifi\xE9.`);
-        }
-        const existant = donnees.sites[a.nom] ?? {};
-        const site2 = { ...existant, protocole: a.protocole, hote: a.hote, utilisateur: a.utilisateur };
-        if (a.port !== void 0) site2.port = a.port;
-        else delete site2.port;
-        if (a.racine !== void 0) site2.racine = a.racine;
-        if (a.url !== void 0) site2.url = a.url;
-        if (site2.motDePasse === void 0 && site2.cleePrivee === void 0) site2.motDePasse = MOT_DE_PASSE_FICTIF;
-        donnees.sites[a.nom] = site2;
-        if (a.parDefaut || !donnees.defaut) donnees.defaut = a.nom;
-        await fs3.mkdir(path4.dirname(fichier), { recursive: true });
-        await fs3.writeFile(fichier, JSON.stringify(donnees, null, 2) + "\n", "utf8");
-        const aRemplir = site2.motDePasse === MOT_DE_PASSE_FICTIF;
+        const { nouveau, aRemplir } = await enregistrerSite(fichier, a);
         return {
-          texte: `Site "${a.nom}" ${Object.keys(existant).length ? "mis \xE0 jour" : "ajout\xE9"} dans ${fichier}.` + (aRemplir ? `
-\xC9tape suivante : l'utilisateur ouvre ce fichier lui-m\xEAme et remplace "${MOT_DE_PASSE_FICTIF}" par son mot de passe FTP. Ne lis pas ce fichier.` : "\nLe mot de passe d\xE9j\xE0 enregistr\xE9 a \xE9t\xE9 conserv\xE9.")
+          texte: `Site "${a.nom}" ${nouveau ? "ajout\xE9" : "mis \xE0 jour"} dans ${fichier}.` + (aRemplir ? "\n\xC9tape suivante : appelle connecter_site pour que l'utilisateur saisisse son mot de passe dans le formulaire. Ne lis pas ce fichier." : "\nLe mot de passe d\xE9j\xE0 enregistr\xE9 a \xE9t\xE9 conserv\xE9.")
         };
       } catch (e) {
         return { texte: `Erreur : ${e.message}`, erreur: true };
@@ -62847,7 +63078,7 @@ ${lignes.join("\n")}` };
               coupe = true;
               return;
             }
-            const c = path4.posix.join(dossier, e.nom);
+            const c = path5.posix.join(dossier, e.nom);
             lignes.push(ligneEntree(rel(c), e));
             if (a.recursif && e.type === "dossier" && niveau < MAX_NIVEAUX) await parcourir(c, niveau + 1);
           }
@@ -62908,7 +63139,7 @@ ${RAPPEL_RESTAURER}`;
         if (rel(c) === ".") throw new Error("Indiquez le nom du fichier de destination.");
         let st;
         try {
-          st = await fs3.stat(a.cheminLocal);
+          st = await fs4.stat(a.cheminLocal);
         } catch {
           throw new Error(`Le fichier local "${a.cheminLocal}" est introuvable.`);
         }
@@ -62928,7 +63159,7 @@ ${RAPPEL_RESTAURER}`;
         const e = await tr.stat(c);
         if (!e) throw new Error(`"${rel(c)}" n'existe pas sur le site.`);
         if (e.type === "dossier") throw new Error(`"${rel(c)}" est un dossier.`);
-        await fs3.mkdir(path4.dirname(a.cheminLocal), { recursive: true });
+        await fs4.mkdir(path5.dirname(a.cheminLocal), { recursive: true });
         await tr.telechargerFichier(c, a.cheminLocal);
         return `Fichier ${rel(c)} copi\xE9 vers ${a.cheminLocal}.`;
       });
@@ -63010,8 +63241,8 @@ ${RAPPEL_RESTAURER}`;
 
 // src/transport/ftp.ts
 var import_basic_ftp = __toESM(require_dist2(), 1);
-import path5 from "node:path";
-import fs4 from "node:fs";
+import path6 from "node:path";
+import fs5 from "node:fs";
 import { Readable, Writable } from "node:stream";
 
 // src/transport/types.ts
@@ -63049,8 +63280,8 @@ var TransportFtp = class {
   async stat(chemin2) {
     if (chemin2 === "/") return { nom: "/", type: "dossier", taille: 0 };
     try {
-      const liste = await this.listerBrut(path5.posix.dirname(chemin2));
-      const f = liste.find((x) => x.name === path5.posix.basename(chemin2));
+      const liste = await this.listerBrut(path6.posix.dirname(chemin2));
+      const f = liste.find((x) => x.name === path6.posix.basename(chemin2));
       return f ? versEntree(f) : null;
     } catch (e) {
       if (introuvable(e)) return null;
@@ -63086,7 +63317,7 @@ var TransportFtp = class {
     return Buffer.concat(morceaux);
   }
   async preparerParent(chemin2) {
-    const parent = path5.posix.dirname(chemin2);
+    const parent = path6.posix.dirname(chemin2);
     if (parent !== "/") {
       await this.client.ensureDir(parent);
       await this.client.cd("/");
@@ -63098,10 +63329,10 @@ var TransportFtp = class {
   }
   async envoyerFichier(local, distant) {
     await this.preparerParent(distant);
-    await this.client.uploadFrom(fs4.createReadStream(local), distant);
+    await this.client.uploadFrom(fs5.createReadStream(local), distant);
   }
   async telechargerFichier(distant, local) {
-    fs4.mkdirSync(path5.dirname(local), { recursive: true });
+    fs5.mkdirSync(path6.dirname(local), { recursive: true });
     try {
       await this.client.downloadTo(local, distant);
     } catch (e) {
@@ -63158,12 +63389,12 @@ async function ouvrirFtp(site2) {
 }
 
 // src/transport/sftp.ts
-import fs6 from "node:fs";
-import path6 from "node:path";
+import fs7 from "node:fs";
+import path7 from "node:path";
 
 // node_modules/ssh2-sftp-client/src/index.js
 var import_ssh2 = __toESM(require_lib2(), 1);
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 var import_concat_stream = __toESM(require_concat_stream(), 1);
 import { join, parse as parse3, relative, isAbsolute, sep } from "node:path";
 
@@ -63869,7 +64100,7 @@ var SftpClient = class {
         } else if (typeof dst === "string") {
           const localCheck = haveLocalCreate(dst);
           if (localCheck.status) {
-            wtr = fs5.createWriteStream(dst, options.writeStreamOptions);
+            wtr = fs6.createWriteStream(dst, options.writeStreamOptions);
           } else {
             reject(
               this.fmtError(
@@ -64080,7 +64311,7 @@ var SftpClient = class {
           wtr.end(lPath);
         } else {
           if (typeof lPath === "string") {
-            rdr = fs5.createReadStream(lPath, opts.readStreamOptions);
+            rdr = fs6.createReadStream(lPath, opts.readStreamOptions);
           } else {
             rdr = lPath;
           }
@@ -64297,13 +64528,13 @@ var SftpClient = class {
         this._resetEventFlags();
       });
     };
-    const _delFiles = (path8, fileList) => {
+    const _delFiles = (path9, fileList) => {
       let listeners;
       return new Promise((resolve, reject) => {
         listeners = addTempListeners(this, "_delFiles", reject);
         const pList = [];
         for (const f of fileList) {
-          pList.push(this.delete(`${path8}/${f.name}`, true, false));
+          pList.push(this.delete(`${path9}/${f.name}`, true, false));
         }
         resolve(pList);
       }).then((p) => {
@@ -64576,7 +64807,7 @@ var SftpClient = class {
       if (!remoteStatus) {
         await this._mkdir(remoteDir, true);
       }
-      let dirEntries = fs5.readdirSync(srcDir, {
+      let dirEntries = fs6.readdirSync(srcDir, {
         encoding: "utf8",
         withFileTypes: true
       });
@@ -64639,7 +64870,7 @@ var SftpClient = class {
             localCheck.code
           );
         } else if (localCheck.status && !localCheck.type) {
-          fs5.mkdirSync(dst, { recursive: true });
+          fs6.mkdirSync(dst, { recursive: true });
         } else if (localCheck.status && localCheck.type !== "d") {
           throw this.fmtError(
             `Bad path: ${dstDir}: not a directory`,
@@ -64883,7 +65114,7 @@ var TransportSftp = class {
     if (!type) return null;
     const s = await this.c.stat(chemin2);
     return {
-      nom: path6.posix.basename(chemin2) || "/",
+      nom: path7.posix.basename(chemin2) || "/",
       type: s.isDirectory ? "dossier" : "fichier",
       taille: s.isDirectory ? 0 : s.size,
       date: s.modifyTime ? new Date(s.modifyTime).toISOString() : void 0
@@ -64905,7 +65136,7 @@ var TransportSftp = class {
     return await this.c.get(chemin2);
   }
   async preparerParent(chemin2) {
-    const parent = path6.posix.dirname(chemin2);
+    const parent = path7.posix.dirname(chemin2);
     if (parent !== "/" && !await this.c.exists(parent)) await this.c.mkdir(parent, true);
   }
   async ecrire(chemin2, contenu) {
@@ -64914,12 +65145,12 @@ var TransportSftp = class {
   }
   async envoyerFichier(local, distant) {
     await this.preparerParent(distant);
-    await this.c.put(fs6.createReadStream(local), distant);
+    await this.c.put(fs7.createReadStream(local), distant);
   }
   async telechargerFichier(distant, local) {
     if (!await this.c.exists(distant)) throw new ErreurIntrouvable(distant);
-    fs6.mkdirSync(path6.dirname(local), { recursive: true });
-    await this.c.get(distant, fs6.createWriteStream(local));
+    fs7.mkdirSync(path7.dirname(local), { recursive: true });
+    await this.c.get(distant, fs7.createWriteStream(local));
   }
   async creerDossier(chemin2) {
     if (!await this.c.exists(chemin2)) await this.c.mkdir(chemin2, true);
@@ -64953,7 +65184,7 @@ async function ouvrirSftp(site2) {
       port: site2.port,
       username: site2.utilisateur,
       password: site2.motDePasse,
-      privateKey: site2.cleePrivee ? fs6.readFileSync(site2.cleePrivee) : void 0,
+      privateKey: site2.cleePrivee ? fs7.readFileSync(site2.cleePrivee) : void 0,
       readyTimeout: 3e4
     });
   } catch (e) {
@@ -65069,9 +65300,9 @@ var gestionnaire = new GestionnaireConnexions(ouvrirSelonProtocole);
 var outils = creerOutils({
   config: () => chargerConfig(),
   obtenirTransport: (site2) => gestionnaire.obtenir(site2),
-  dossierSauvegardes: path7.join(dossierDonnees(), "sauvegardes")
+  dossierSauvegardes: path8.join(dossierDonnees(), "sauvegardes")
 });
-var serveur = new McpServer({ name: "connect-web-site", version: "0.1.0" });
+var serveur = new McpServer({ name: "connect-web-site", version: "0.2.0" });
 var site = external_exports.string().optional().describe("Nom du site (voir lister_sites). Facultatif : le site par d\xE9faut est utilis\xE9.");
 var chemin = (d) => external_exports.string().describe(d);
 var reponse = (r) => ({ content: [{ type: "text", text: r.texte }], isError: r.erreur ?? false });
@@ -65085,6 +65316,53 @@ serveur.registerTool(
     annotations: { ...lecture, openWorldHint: false }
   },
   async () => reponse(await outils.lister_sites())
+);
+function ouvrirNavigateur(url2) {
+  if (process.env.CONNECT_WEB_SITE_SANS_NAVIGATEUR) return;
+  const [cmd, args] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : process.platform === "darwin" ? ["open", [url2]] : ["xdg-open", [url2]];
+  try {
+    const p = spawn(cmd, args, { detached: true, stdio: "ignore" });
+    p.on("error", () => void 0);
+    p.unref();
+  } catch {
+  }
+}
+async function testerConnexion(site2) {
+  const t = await ouvrirSelonProtocole(site2);
+  try {
+    const n = (await t.lister(site2.racine)).length;
+    return `${n} \xE9l\xE9ment${n > 1 ? "s" : ""} dans le dossier ${site2.racine}`;
+  } finally {
+    await t.fermer().catch(() => void 0);
+  }
+}
+var formulaireActif;
+serveur.registerTool(
+  "connecter_site",
+  {
+    description: "Ouvre dans le navigateur de l'utilisateur un formulaire local pour connecter son site (adresse, serveur FTP, identifiant, mot de passe), avec l'aide OVH. Le formulaire teste la connexion puis enregistre tout ; Claude ne voit jamais le mot de passe. C'est la fa\xE7on la plus simple de configurer un site ou de changer son mot de passe. Apr\xE8s l'appel, dis \xE0 l'utilisateur de remplir la page puis de revenir dire quand c'est fait.",
+    inputSchema: {
+      nom: external_exports.string().optional().describe("Site existant \xE0 modifier. Facultatif.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+  },
+  async ({ nom }) => {
+    await formulaireActif?.fermer();
+    const f = await lancerFormulaire({
+      fichier: cheminConfig(),
+      nom,
+      tester: testerConnexion,
+      ouvrirNavigateur
+    });
+    formulaireActif = f;
+    void f.termine.then((fin) => {
+      if (fin.ok) console.error(`[connect-web-site] site "${fin.nom}" connect\xE9`);
+    });
+    return reponse({
+      texte: `Le formulaire de connexion s'est ouvert dans le navigateur de l'utilisateur. Si rien ne s'est ouvert, donne-lui ce lien \xE0 ouvrir : ${f.url}
+Il reste ouvert 15 minutes. Quand l'utilisateur dit que c'est fait, appelle lister_sites puis lister_fichiers pour confirmer.`
+    });
+  }
 );
 serveur.registerTool(
   "configurer_site",
@@ -65218,6 +65496,7 @@ var arret = false;
 async function arreter() {
   if (arret) return;
   arret = true;
+  await formulaireActif?.fermer().catch(() => void 0);
   await gestionnaire.fermerTout().catch(() => void 0);
   process.exit(0);
 }

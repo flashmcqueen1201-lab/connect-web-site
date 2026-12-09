@@ -13,6 +13,7 @@ const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist
 const OUTILS = [
   "lister_sites",
   "configurer_site",
+  "connecter_site",
   "lister_fichiers",
   "lire_fichier",
   "ecrire_fichier",
@@ -31,7 +32,7 @@ async function connecter(cheminConfig: string) {
     new StdioClientTransport({
       command: process.execPath,
       args: [DIST],
-      env: { ...(process.env as Record<string, string>), CONNECT_WEB_SITE_CONFIG: cheminConfig },
+      env: { ...(process.env as Record<string, string>), CONNECT_WEB_SITE_CONFIG: cheminConfig, CONNECT_WEB_SITE_SANS_NAVIGATEUR: "1" },
     }),
   );
   return client;
@@ -58,7 +59,7 @@ describe("serveur MCP empaqueté", () => {
     await srv?.arreter();
   });
 
-  it("expose exactement les 12 outils, décrits en français", async () => {
+  it("expose exactement les 13 outils, décrits en français", async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).sort(), [...OUTILS].sort());
     for (const t of tools) assert.ok((t.description ?? "").length > 20, t.name);
@@ -99,7 +100,40 @@ describe("serveur MCP empaqueté", () => {
       }),
     );
     try {
-      assert.equal((await c.listTools()).tools.length, 12);
+      assert.equal((await c.listTools()).tools.length, 13);
+    } finally {
+      await c.close();
+    }
+  });
+
+  it("connecter_site : formulaire rempli → site enregistré et testé", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cws-conn-"));
+    const c = await connecter(path.join(dir, "sites.json"));
+    try {
+      const r = await c.callTool({ name: "connecter_site", arguments: {} });
+      assert.ok(!r.isError, texte(r));
+      const url = /http:\/\/127\.0\.0\.1:\d+\/[\w-]+/.exec(texte(r))![0];
+      const page = await fetch(url);
+      assert.match(await page.text(), /name="motDePasse"/);
+      const envoi = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          url: "essai.fr",
+          hote: "127.0.0.1",
+          port: String(srv.site.port),
+          utilisateur: "test",
+          motDePasse: "secret-du-test",
+          protocole: "ftp",
+          racine: "/www",
+        }).toString(),
+      });
+      assert.match(await envoi.text(), /connecté/i);
+      const sites = await c.callTool({ name: "lister_sites", arguments: {} });
+      assert.match(texte(sites), /essai/);
+      assert.ok(!texte(sites).includes("secret-du-test"));
+      const liste = await c.callTool({ name: "lister_fichiers", arguments: {} });
+      assert.ok(!liste.isError, texte(liste));
     } finally {
       await c.close();
     }

@@ -1,8 +1,10 @@
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { chargerConfig, dossierDonnees } from "./config.ts";
+import { chargerConfig, cheminConfig, dossierDonnees, type SiteConfig } from "./config.ts";
+import { lancerFormulaire, type Formulaire } from "./formulaire.ts";
 import { creerOutils, type Resultat } from "./outils.ts";
 import { GestionnaireConnexions, ouvrirSelonProtocole } from "./transport/gestionnaire.ts";
 
@@ -17,7 +19,7 @@ const outils = creerOutils({
   dossierSauvegardes: path.join(dossierDonnees(), "sauvegardes"),
 });
 
-const serveur = new McpServer({ name: "connect-web-site", version: "0.1.0" });
+const serveur = new McpServer({ name: "connect-web-site", version: "0.2.0" });
 
 const site = z
   .string()
@@ -38,6 +40,66 @@ serveur.registerTool(
     annotations: { ...lecture, openWorldHint: false },
   },
   async () => reponse(await outils.lister_sites()),
+);
+
+function ouvrirNavigateur(url: string) {
+  if (process.env.CONNECT_WEB_SITE_SANS_NAVIGATEUR) return;
+  const [cmd, args] =
+    process.platform === "win32"
+      ? ["rundll32", ["url.dll,FileProtocolHandler", url]]
+      : process.platform === "darwin"
+        ? ["open", [url]]
+        : ["xdg-open", [url]];
+  try {
+    const p = spawn(cmd as string, args as string[], { detached: true, stdio: "ignore" });
+    p.on("error", () => undefined);
+    p.unref();
+  } catch {
+    /* l'adresse est aussi donnée à Claude, qui la montre à l'utilisateur */
+  }
+}
+
+async function testerConnexion(site: SiteConfig): Promise<string> {
+  const t = await ouvrirSelonProtocole(site);
+  try {
+    const n = (await t.lister(site.racine)).length;
+    return `${n} élément${n > 1 ? "s" : ""} dans le dossier ${site.racine}`;
+  } finally {
+    await t.fermer().catch(() => undefined);
+  }
+}
+
+let formulaireActif: Formulaire | undefined;
+
+serveur.registerTool(
+  "connecter_site",
+  {
+    description:
+      "Ouvre dans le navigateur de l'utilisateur un formulaire local pour connecter son site (adresse, serveur FTP, identifiant, mot de passe), avec l'aide OVH. Le formulaire teste la connexion puis enregistre tout ; Claude ne voit jamais le mot de passe. C'est la façon la plus simple de configurer un site ou de changer son mot de passe. Après l'appel, dis à l'utilisateur de remplir la page puis de revenir dire quand c'est fait.",
+    inputSchema: {
+      nom: z.string().optional().describe("Site existant à modifier. Facultatif."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async ({ nom }) => {
+    await formulaireActif?.fermer();
+    const f = await lancerFormulaire({
+      fichier: cheminConfig(),
+      nom,
+      tester: testerConnexion,
+      ouvrirNavigateur,
+    });
+    formulaireActif = f;
+    void f.termine.then((fin) => {
+      if (fin.ok) console.error(`[connect-web-site] site "${fin.nom}" connecté`);
+    });
+    return reponse({
+      texte:
+        `Le formulaire de connexion s'est ouvert dans le navigateur de l'utilisateur. ` +
+        `Si rien ne s'est ouvert, donne-lui ce lien à ouvrir : ${f.url}\n` +
+        `Il reste ouvert 15 minutes. Quand l'utilisateur dit que c'est fait, appelle lister_sites puis lister_fichiers pour confirmer.`,
+    });
+  },
 );
 
 serveur.registerTool(
@@ -190,6 +252,7 @@ let arret = false;
 async function arreter() {
   if (arret) return;
   arret = true;
+  await formulaireActif?.fermer().catch(() => undefined);
   await gestionnaire.fermerTout().catch(() => undefined);
   process.exit(0);
 }

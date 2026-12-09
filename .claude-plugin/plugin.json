@@ -1,6 +1,6 @@
 {
   "name": "connect-web-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connecte Claude à votre site web (OVH ou tout hébergeur FTP/SFTP) pour modifier ses fichiers et en ajouter, avec sauvegarde automatique avant chaque changement.",
   "author": { "name": "kelia" },
   "keywords": ["site web", "ftp", "sftp", "ovh", "hébergement"]

@@ -9,8 +9,8 @@ Les changements faits avec ces outils sont **en ligne immédiatement**. Chaque f
 
 ## Règles
 
-1. **Commence par `lister_sites`.** Si aucun site n'est configuré, ou si le mot de passe n'est pas rempli, propose `/connect-web-site:configurer` et arrête-toi là.
-   **Ne lis jamais le fichier `sites.json`** : il contient les mots de passe. Pour les réglages, utilise `lister_sites` et `configurer_site`.
+1. **Commence par `lister_sites`.** Si aucun site n'est configuré, ou si le mot de passe n'est pas rempli, appelle `connecter_site` (formulaire dans le navigateur) et attends que l'utilisateur dise que c'est fait.
+   **Ne lis jamais le fichier `sites.json`** : il contient les mots de passe. Pour les réglages, utilise `lister_sites` et `connecter_site`.
 2. **Regarde avant de toucher.** Utilise `lister_fichiers` pour comprendre la structure du site, et **lis toujours un fichier avec `lire_fichier` avant de le modifier**.
 3. **Fais des changements ciblés.** `ecrire_fichier` remplace le fichier entier : renvoie le contenu complet en ne changeant que la partie demandée, sans reformater, réindenter ni « améliorer » le reste.
 4. **Après une écriture, montre le résultat.** Donne à l'utilisateur l'adresse de la page concernée (indiquée dans la réponse de l'outil quand l'`url` du site est configurée) pour qu'il vérifie, et rappelle que `/connect-web-site:restaurer` permet d'annuler.
