@@ -1,0 +1,14 @@
+{
+  "defaut": "monsite",
+  "sites": {
+    "monsite": {
+      "protocole": "ftp",
+      "hote": "ftp.cluster0XX.hosting.ovh.net",
+      "port": 21,
+      "utilisateur": "monlogin",
+      "motDePasse": "À REMPLIR PAR VOUS",
+      "racine": "/www",
+      "url": "https://www.monsite.fr"
+    }
+  }
+}

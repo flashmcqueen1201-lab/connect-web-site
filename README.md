@@ -1,0 +1,123 @@
+# connect-web-site
+
+Plugin Claude Code qui connecte Claude à **votre site web** (hébergé chez OVH ou chez tout hébergeur qui donne un accès FTP, FTPS ou SFTP). Vous pouvez alors lui demander de modifier le site et d'y ajouter des fichiers, directement en ligne.
+
+> « Ajoute une page contact au site. »
+> « Change le titre de la page d'accueil. »
+> « Mets C:\Users\moi\Images\logo.png dans le dossier images du site. »
+
+**Avant chaque changement, l'ancienne version du fichier est sauvegardée sur votre PC.** Une erreur se corrige avec `/connect-web-site:restaurer`.
+
+## Prérequis
+
+- [Claude Code](https://claude.com/claude-code)
+- [Node.js](https://nodejs.org) version 18 ou plus récente. Rien d'autre à installer.
+
+## Installation
+
+Dans Claude Code :
+
+```
+/plugin marketplace add <chemin du dossier connect-web-site, ou dépôt GitHub>
+/plugin install connect-web-site@connect-web-site
+```
+
+Redémarrez ensuite Claude Code.
+
+## Configuration
+
+Lancez :
+
+```
+/connect-web-site:configurer
+```
+
+Claude vous demande l'hôte FTP, l'identifiant, le dossier du site et son adresse, puis crée le fichier de réglages :
+
+- Windows : `%USERPROFILE%\.connect-web-site\sites.json`
+- macOS / Linux : `~/.connect-web-site/sites.json`
+
+**Vous saisissez vous-même votre mot de passe** dans ce fichier (remplacez `À REMPLIR PAR VOUS`). Il reste sur votre PC : il n'est jamais envoyé dans la conversation ni écrit dans le plugin.
+
+### Chez OVH
+
+Espace client OVHcloud → **Web Cloud** → **Hébergements** → votre hébergement → onglet **FTP - SSH** :
+
+- **Serveur FTP** : de la forme `ftp.clusterXXX.hosting.ovh.net`
+- **Identifiant** : votre login FTP
+- **Mot de passe** : modifiable depuis cet onglet si vous l'avez oublié
+- **Dossier du site** : `/www`
+- **Protocole** : `ftp` fonctionne sur toutes les formules ; `sftp` (port 22) seulement sur certaines.
+
+### Plusieurs sites
+
+Le fichier `sites.json` peut contenir plusieurs sites. Indiquez celui à utiliser par défaut dans `"defaut"`, et précisez le nom du site à Claude pour les autres.
+
+```json
+{
+  "defaut": "monsite",
+  "sites": {
+    "monsite": {
+      "protocole": "ftp",
+      "hote": "ftp.cluster0XX.hosting.ovh.net",
+      "port": 21,
+      "utilisateur": "monlogin",
+      "motDePasse": "À REMPLIR PAR VOUS",
+      "racine": "/www",
+      "url": "https://www.monsite.fr"
+    }
+  }
+}
+```
+
+| Champ | Rôle |
+|---|---|
+| `protocole` | `ftp`, `ftps` (FTP chiffré) ou `sftp` |
+| `hote`, `port` | serveur et port (21 par défaut, 22 en SFTP) |
+| `utilisateur`, `motDePasse` | identifiants FTP |
+| `cleePrivee` | en SFTP, chemin d'une clé SSH à la place du mot de passe |
+| `racine` | dossier du site sur le serveur ; Claude ne peut rien toucher en dehors |
+| `url` | adresse du site, pour que Claude vous donne le lien des pages modifiées |
+
+## Ce que Claude peut faire
+
+| Outil | Rôle |
+|---|---|
+| `lister_sites` | voir les sites configurés |
+| `lister_fichiers` | voir le contenu d'un dossier |
+| `lire_fichier` | lire un fichier texte (1 Mo max) |
+| `ecrire_fichier` | créer ou modifier un fichier texte |
+| `envoyer_fichier` | envoyer un fichier du PC (image, PDF…) |
+| `telecharger_fichier` | copier un fichier du site vers le PC |
+| `creer_dossier` | créer un dossier |
+| `renommer` | renommer ou déplacer |
+| `supprimer` | supprimer un fichier, ou un dossier vide |
+| `lister_sauvegardes` / `restaurer` | revenir à une version précédente |
+
+Claude Code vous demande l'autorisation avant chaque action. Vous pouvez autoriser en permanence les outils de lecture (`lister_*`, `lire_fichier`) et garder la confirmation pour les écritures.
+
+## Sauvegardes
+
+Avant d'écraser, de renommer par-dessus ou de supprimer un fichier, le plugin en garde une copie dans :
+
+- Windows : `%USERPROFILE%\.connect-web-site\sauvegardes\<site>\`
+- macOS / Linux : `~/.connect-web-site/sauvegardes/<site>/`
+
+Chaque sauvegarde est dans un dossier daté, et `journal.jsonl` en garde la liste. Elles ne sont jamais supprimées automatiquement : pour faire de la place, supprimez les dossiers les plus anciens (et videz `journal.jsonl` si vous supprimez tout).
+
+## Sécurité
+
+- En `ftp` simple, le mot de passe circule **en clair** sur Internet. Si votre hébergeur le permet, préférez `ftps` ou `sftp`.
+- Claude ne voit jamais votre mot de passe : il est masqué dans tous les messages.
+- Les fichiers sensibles (`.htaccess`, `wp-config.php`, `.env`…) ne sont modifiés que si vous le demandez explicitement.
+
+## Développement
+
+```
+cd server
+npm install
+npm test          # tests (dont un vrai serveur FTP local)
+npm run build     # régénère server/dist/index.mjs, à versionner
+```
+
+Pour tester le SFTP contre un vrai serveur : définissez `SFTP_TEST_HOTE`, `SFTP_TEST_UTILISATEUR`, `SFTP_TEST_MOT_DE_PASSE` (et `SFTP_TEST_PORT`) avant `npm test`.
