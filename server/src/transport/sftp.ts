@@ -89,7 +89,8 @@ class TransportSftp implements Transport {
 export async function ouvrirSftp(site: SiteConfig): Promise<Transport> {
   if (!site.motDePasse && !site.cleePrivee)
     throw new Error(`Le site "${site.nom}" n'a ni mot de passe ni clé privée dans sites.json.`);
-  const c = new SftpClient();
+  // Callbacks silencieux : par défaut la bibliothèque écrit sur la sortie standard, ce qui casserait le protocole MCP.
+  const c = new SftpClient("sftp", { error: () => {}, end: () => {}, close: () => {} });
   try {
     await c.connect({
       host: site.hote,
