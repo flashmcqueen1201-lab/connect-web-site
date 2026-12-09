@@ -1,0 +1,24 @@
+{
+  "name": "connect-web-site-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "basic-ftp": "^6.2.6",
+    "ssh2-sftp-client": "^13.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ssh2-sftp-client": "^9.0.6",
+    "esbuild": "^0.28.2",
+    "ftp-srv": "^4.6.3",
+    "typescript": "^7.0.2"
+  }
+}
