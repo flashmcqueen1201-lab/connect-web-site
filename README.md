@@ -26,7 +26,11 @@ Redémarrez ensuite Claude Code.
 
 ## Configuration
 
-Lancez :
+**Le plus simple :** dans l'app Claude, ouvrez la page du plugin **connect-web-site** et cliquez sur **Connecter** (ou **Configurer**). Remplissez l'adresse du site, le serveur FTP, l'identifiant et le mot de passe, puis ouvrez une nouvelle session. Le mot de passe est rangé dans le coffre sécurisé de votre ordinateur.
+
+En ligne de commande, c'est la même chose avec `claude plugin configure connect-web-site@connect-web-site`.
+
+**Autre façon**, depuis une conversation, lancez :
 
 ```
 /connect-web-site:configurer

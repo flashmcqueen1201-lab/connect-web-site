@@ -26,13 +26,13 @@ const OUTILS = [
   "restaurer",
 ];
 
-async function connecter(cheminConfig: string) {
+async function connecter(cheminConfig: string, extra: Record<string, string> = {}) {
   const client = new Client({ name: "test", version: "0" });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
       args: [DIST],
-      env: { ...(process.env as Record<string, string>), CONNECT_WEB_SITE_CONFIG: cheminConfig, CONNECT_WEB_SITE_SANS_NAVIGATEUR: "1" },
+      env: { ...(process.env as Record<string, string>), CONNECT_WEB_SITE_CONFIG: cheminConfig, CONNECT_WEB_SITE_SANS_NAVIGATEUR: "1", ...extra },
     }),
   );
   return client;
@@ -131,6 +131,28 @@ describe("serveur MCP empaqueté", () => {
       assert.match(await envoi.text(), /connecté/i);
       const sites = await c.callTool({ name: "lister_sites", arguments: {} });
       assert.match(texte(sites), /essai/);
+      assert.ok(!texte(sites).includes("secret-du-test"));
+      const liste = await c.callTool({ name: "lister_fichiers", arguments: {} });
+      assert.ok(!liste.isError, texte(liste));
+    } finally {
+      await c.close();
+    }
+  });
+
+  it("réglages du plugin (bouton Configurer) : site utilisable sans sites.json", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cws-plug-"));
+    const c = await connecter(path.join(dir, "sites.json"), {
+      CWS_ADRESSE: "www.essai-plugin.fr",
+      CWS_SERVEUR: "127.0.0.1",
+      CWS_IDENTIFIANT: "test",
+      CWS_MOT_DE_PASSE: "secret-du-test",
+      CWS_PROTOCOLE: "ftp",
+      CWS_DOSSIER: "/www",
+      CWS_PORT: String(srv.site.port),
+    });
+    try {
+      const sites = await c.callTool({ name: "lister_sites", arguments: {} });
+      assert.match(texte(sites), /essai-plugin/);
       assert.ok(!texte(sites).includes("secret-du-test"));
       const liste = await c.callTool({ name: "lister_fichiers", arguments: {} });
       assert.ok(!liste.isError, texte(liste));

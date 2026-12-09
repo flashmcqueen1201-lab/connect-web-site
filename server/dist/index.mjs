@@ -7253,12 +7253,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs8, exportName) {
+    function addFormats(ajv, list, fs9, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs8[f]);
+        ajv.addFormat(f, fs9[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -22498,8 +22498,8 @@ var require_SFTP = __commonJS({
   "node_modules/ssh2/lib/protocol/SFTP.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events");
-    var fs8 = __require("fs");
-    var { constants: constants2 } = fs8;
+    var fs9 = __require("fs");
+    var { constants: constants2 } = fs9;
     var {
       Readable: ReadableStream,
       Writable: WritableStream
@@ -22928,12 +22928,12 @@ var require_SFTP = __commonJS({
       fastGet(remotePath, localPath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(this, fs8, remotePath, localPath, opts, cb);
+        fastXfer(this, fs9, remotePath, localPath, opts, cb);
       }
       fastPut(localPath, remotePath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(fs8, this, localPath, remotePath, opts, cb);
+        fastXfer(fs9, this, localPath, remotePath, opts, cb);
       }
       readFile(path9, options, callback_) {
         if (this.server)
@@ -24194,13 +24194,13 @@ var require_SFTP = __commonJS({
             if (--left === 0)
               cb(err);
           };
-          if (srcHandle && (src === fs8 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs9 || src.outgoing.state === "open"))
             ++left;
-          if (dstHandle && (dst === fs8 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs9 || dst.outgoing.state === "open"))
             ++left;
-          if (srcHandle && (src === fs8 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs9 || src.outgoing.state === "open"))
             src.close(srcHandle, cbfinal);
-          if (dstHandle && (dst === fs8 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs9 || dst.outgoing.state === "open"))
             dst.close(dstHandle, cbfinal);
         } else {
           cb(err);
@@ -24216,7 +24216,7 @@ var require_SFTP = __commonJS({
           tryStat(null, { size: fileSize });
         function tryStat(err2, attrs) {
           if (err2) {
-            if (src !== fs8) {
+            if (src !== fs9) {
               src.stat(srcPath, (err_, attrs_) => {
                 if (err_)
                   return onerror(err2);
@@ -62562,9 +62562,8 @@ function resoudreSite(config2, nom) {
   return site2;
 }
 
-// src/formulaire.ts
-import crypto from "node:crypto";
-import http from "node:http";
+// src/reglages-plugin.ts
+import fs3 from "node:fs";
 
 // src/reglages.ts
 import fs2 from "node:fs/promises";
@@ -62630,6 +62629,49 @@ function nomDepuisUrl(url2) {
   const nom = hote.split(".")[0].toLowerCase().replace(/[^\w-]/g, "");
   return nom || "monsite";
 }
+
+// src/reglages-plugin.ts
+function siteDepuisEnv(env) {
+  const val = (k) => {
+    const v = (env[k] ?? "").trim();
+    return v.startsWith("${") ? "" : v;
+  };
+  const hote = val("CWS_SERVEUR");
+  const utilisateur = val("CWS_IDENTIFIANT");
+  const motDePasse = env.CWS_MOT_DE_PASSE?.startsWith("${") ? "" : env.CWS_MOT_DE_PASSE ?? "";
+  if (!hote || !utilisateur || !motDePasse) return null;
+  const p = val("CWS_PROTOCOLE").toLowerCase();
+  const protocole = p === "sftp" || p === "ftps" ? p : "ftp";
+  let url2 = val("CWS_ADRESSE");
+  if (url2 && !/^[a-z]+:\/\//i.test(url2)) url2 = "https://" + url2;
+  url2 = url2.replace(/\/+$/, "") || void 0;
+  const dossier = val("CWS_DOSSIER") || "/www";
+  const racine = "/" + dossier.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  return {
+    nom: nomDepuisUrl(url2 ?? hote),
+    protocole,
+    hote,
+    port: portChoisi(val("CWS_PORT")) ?? (protocole === "sftp" ? 22 : 21),
+    utilisateur,
+    motDePasse,
+    racine,
+    url: url2
+  };
+}
+function portChoisi(v) {
+  const n = Number(v);
+  return v && Number.isInteger(n) && n > 0 && n < 65536 ? n : void 0;
+}
+function chargerConfigAvecPlugin(chemin2 = cheminConfig(), env = process.env) {
+  const site2 = siteDepuisEnv(env);
+  if (!site2) return chargerConfig(chemin2);
+  const base = fs3.existsSync(chemin2) ? chargerConfig(chemin2) : { sites: {} };
+  return { ...base, defaut: site2.nom, sites: { ...base.sites, [site2.nom]: site2 } };
+}
+
+// src/formulaire.ts
+import crypto from "node:crypto";
+import http from "node:http";
 
 // src/secrets.ts
 function masquer(texte, secrets) {
@@ -62831,7 +62873,7 @@ V\xE9rifiez le serveur, l'identifiant et le mot de passe. Si votre offre ne prop
 }
 
 // src/outils.ts
-import fs4 from "node:fs/promises";
+import fs5 from "node:fs/promises";
 import path5 from "node:path";
 
 // src/chemins.ts
@@ -62905,7 +62947,7 @@ function encoder(texte, encodage) {
 }
 
 // src/sauvegardes.ts
-import fs3 from "node:fs/promises";
+import fs4 from "node:fs/promises";
 import path4 from "node:path";
 var deux = (n) => String(n).padStart(2, "0");
 function horodatage(d) {
@@ -62926,13 +62968,13 @@ var Sauvegardes = class {
     return path4.join(this.dossier, id, ...cheminLocalSur(chemin2));
   }
   async sauvegarder(chemin2, contenu, action) {
-    await fs3.mkdir(this.dossier, { recursive: true });
+    await fs4.mkdir(this.dossier, { recursive: true });
     const date5 = /* @__PURE__ */ new Date();
     const base = horodatage(date5);
     let id = base;
     for (let n = 2; ; n++) {
       try {
-        await fs3.mkdir(path4.join(this.dossier, id));
+        await fs4.mkdir(path4.join(this.dossier, id));
         break;
       } catch (e) {
         if (e.code !== "EEXIST") throw e;
@@ -62940,16 +62982,16 @@ var Sauvegardes = class {
       }
     }
     const f = this.fichier(id, chemin2);
-    await fs3.mkdir(path4.dirname(f), { recursive: true });
-    await fs3.writeFile(f, contenu);
+    await fs4.mkdir(path4.dirname(f), { recursive: true });
+    await fs4.writeFile(f, contenu);
     const entree = { id, date: date5.toISOString(), action, chemin: chemin2, taille: contenu.length };
-    await fs3.appendFile(this.journal, JSON.stringify(entree) + "\n", "utf8");
+    await fs4.appendFile(this.journal, JSON.stringify(entree) + "\n", "utf8");
     return entree;
   }
   async lister(chemin2) {
     let brut;
     try {
-      brut = await fs3.readFile(this.journal, "utf8");
+      brut = await fs4.readFile(this.journal, "utf8");
     } catch {
       return [];
     }
@@ -62967,7 +63009,7 @@ var Sauvegardes = class {
     const entree = (await this.lister()).find((e) => e.id === id);
     if (!entree) throw new Error(`Sauvegarde "${id}" introuvable. Utilisez lister_sauvegardes pour voir les identifiants.`);
     try {
-      return { entree, contenu: await fs3.readFile(this.fichier(id, entree.chemin)) };
+      return { entree, contenu: await fs4.readFile(this.fichier(id, entree.chemin)) };
     } catch {
       throw new Error(`Sauvegarde "${id}" introuvable sur le disque (fichier supprim\xE9 ?).`);
     }
@@ -63139,7 +63181,7 @@ ${RAPPEL_RESTAURER}`;
         if (rel(c) === ".") throw new Error("Indiquez le nom du fichier de destination.");
         let st;
         try {
-          st = await fs4.stat(a.cheminLocal);
+          st = await fs5.stat(a.cheminLocal);
         } catch {
           throw new Error(`Le fichier local "${a.cheminLocal}" est introuvable.`);
         }
@@ -63159,7 +63201,7 @@ ${RAPPEL_RESTAURER}`;
         const e = await tr.stat(c);
         if (!e) throw new Error(`"${rel(c)}" n'existe pas sur le site.`);
         if (e.type === "dossier") throw new Error(`"${rel(c)}" est un dossier.`);
-        await fs4.mkdir(path5.dirname(a.cheminLocal), { recursive: true });
+        await fs5.mkdir(path5.dirname(a.cheminLocal), { recursive: true });
         await tr.telechargerFichier(c, a.cheminLocal);
         return `Fichier ${rel(c)} copi\xE9 vers ${a.cheminLocal}.`;
       });
@@ -63242,7 +63284,7 @@ ${RAPPEL_RESTAURER}`;
 // src/transport/ftp.ts
 var import_basic_ftp = __toESM(require_dist2(), 1);
 import path6 from "node:path";
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import { Readable, Writable } from "node:stream";
 
 // src/transport/types.ts
@@ -63329,10 +63371,10 @@ var TransportFtp = class {
   }
   async envoyerFichier(local, distant) {
     await this.preparerParent(distant);
-    await this.client.uploadFrom(fs5.createReadStream(local), distant);
+    await this.client.uploadFrom(fs6.createReadStream(local), distant);
   }
   async telechargerFichier(distant, local) {
-    fs5.mkdirSync(path6.dirname(local), { recursive: true });
+    fs6.mkdirSync(path6.dirname(local), { recursive: true });
     try {
       await this.client.downloadTo(local, distant);
     } catch (e) {
@@ -63389,12 +63431,12 @@ async function ouvrirFtp(site2) {
 }
 
 // src/transport/sftp.ts
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 import path7 from "node:path";
 
 // node_modules/ssh2-sftp-client/src/index.js
 var import_ssh2 = __toESM(require_lib2(), 1);
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 var import_concat_stream = __toESM(require_concat_stream(), 1);
 import { join, parse as parse3, relative, isAbsolute, sep } from "node:path";
 
@@ -64100,7 +64142,7 @@ var SftpClient = class {
         } else if (typeof dst === "string") {
           const localCheck = haveLocalCreate(dst);
           if (localCheck.status) {
-            wtr = fs6.createWriteStream(dst, options.writeStreamOptions);
+            wtr = fs7.createWriteStream(dst, options.writeStreamOptions);
           } else {
             reject(
               this.fmtError(
@@ -64311,7 +64353,7 @@ var SftpClient = class {
           wtr.end(lPath);
         } else {
           if (typeof lPath === "string") {
-            rdr = fs6.createReadStream(lPath, opts.readStreamOptions);
+            rdr = fs7.createReadStream(lPath, opts.readStreamOptions);
           } else {
             rdr = lPath;
           }
@@ -64807,7 +64849,7 @@ var SftpClient = class {
       if (!remoteStatus) {
         await this._mkdir(remoteDir, true);
       }
-      let dirEntries = fs6.readdirSync(srcDir, {
+      let dirEntries = fs7.readdirSync(srcDir, {
         encoding: "utf8",
         withFileTypes: true
       });
@@ -64870,7 +64912,7 @@ var SftpClient = class {
             localCheck.code
           );
         } else if (localCheck.status && !localCheck.type) {
-          fs6.mkdirSync(dst, { recursive: true });
+          fs7.mkdirSync(dst, { recursive: true });
         } else if (localCheck.status && localCheck.type !== "d") {
           throw this.fmtError(
             `Bad path: ${dstDir}: not a directory`,
@@ -65145,12 +65187,12 @@ var TransportSftp = class {
   }
   async envoyerFichier(local, distant) {
     await this.preparerParent(distant);
-    await this.c.put(fs7.createReadStream(local), distant);
+    await this.c.put(fs8.createReadStream(local), distant);
   }
   async telechargerFichier(distant, local) {
     if (!await this.c.exists(distant)) throw new ErreurIntrouvable(distant);
-    fs7.mkdirSync(path7.dirname(local), { recursive: true });
-    await this.c.get(distant, fs7.createWriteStream(local));
+    fs8.mkdirSync(path7.dirname(local), { recursive: true });
+    await this.c.get(distant, fs8.createWriteStream(local));
   }
   async creerDossier(chemin2) {
     if (!await this.c.exists(chemin2)) await this.c.mkdir(chemin2, true);
@@ -65184,7 +65226,7 @@ async function ouvrirSftp(site2) {
       port: site2.port,
       username: site2.utilisateur,
       password: site2.motDePasse,
-      privateKey: site2.cleePrivee ? fs7.readFileSync(site2.cleePrivee) : void 0,
+      privateKey: site2.cleePrivee ? fs8.readFileSync(site2.cleePrivee) : void 0,
       readyTimeout: 3e4
     });
   } catch (e) {
@@ -65298,11 +65340,11 @@ console.log = console.error;
 console.info = console.error;
 var gestionnaire = new GestionnaireConnexions(ouvrirSelonProtocole);
 var outils = creerOutils({
-  config: () => chargerConfig(),
+  config: () => chargerConfigAvecPlugin(),
   obtenirTransport: (site2) => gestionnaire.obtenir(site2),
   dossierSauvegardes: path8.join(dossierDonnees(), "sauvegardes")
 });
-var serveur = new McpServer({ name: "connect-web-site", version: "0.2.0" });
+var serveur = new McpServer({ name: "connect-web-site", version: "0.3.0" });
 var site = external_exports.string().optional().describe("Nom du site (voir lister_sites). Facultatif : le site par d\xE9faut est utilis\xE9.");
 var chemin = (d) => external_exports.string().describe(d);
 var reponse = (r) => ({ content: [{ type: "text", text: r.texte }], isError: r.erreur ?? false });

@@ -1,7 +1,58 @@
 {
   "name": "connect-web-site",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Connecte Claude à votre site web (OVH ou tout hébergeur FTP/SFTP) pour modifier ses fichiers et en ajouter, avec sauvegarde automatique avant chaque changement.",
-  "author": { "name": "kelia" },
-  "keywords": ["site web", "ftp", "sftp", "ovh", "hébergement"]
+  "author": {
+    "name": "kelia"
+  },
+  "keywords": [
+    "site web",
+    "ftp",
+    "sftp",
+    "ovh",
+    "hébergement"
+  ],
+  "userConfig": {
+    "adresse": {
+      "type": "string",
+      "title": "Adresse de votre site",
+      "description": "Par exemple : www.monsite.fr",
+      "default": ""
+    },
+    "serveur": {
+      "type": "string",
+      "title": "Serveur FTP",
+      "description": "Chez OVH : espace client → Web Cloud → Hébergements → onglet FTP - SSH. De la forme ftp.clusterXXX.hosting.ovh.net",
+      "default": ""
+    },
+    "identifiant": {
+      "type": "string",
+      "title": "Identifiant FTP",
+      "description": "Votre login FTP (même onglet FTP - SSH chez OVH)",
+      "default": ""
+    },
+    "motDePasse": {
+      "type": "string",
+      "title": "Mot de passe FTP",
+      "description": "Rangé dans le coffre sécurisé de votre ordinateur. Claude ne le voit jamais.",
+      "sensitive": true
+    },
+    "protocole": {
+      "type": "string",
+      "title": "Protocole",
+      "description": "ftp marche sur toutes les offres OVH ; sftp seulement sur les offres Pro et plus",
+      "default": "ftp",
+      "options": [
+        "ftp",
+        "ftps",
+        "sftp"
+      ]
+    },
+    "dossier": {
+      "type": "string",
+      "title": "Dossier du site sur le serveur",
+      "description": "Chez OVH : /www",
+      "default": "/www"
+    }
+  }
 }

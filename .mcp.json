@@ -2,7 +2,17 @@
   "mcpServers": {
     "site": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server/dist/index.mjs"]
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/dist/index.mjs"
+      ],
+      "env": {
+        "CWS_ADRESSE": "${user_config.adresse}",
+        "CWS_SERVEUR": "${user_config.serveur}",
+        "CWS_IDENTIFIANT": "${user_config.identifiant}",
+        "CWS_MOT_DE_PASSE": "${user_config.motDePasse}",
+        "CWS_PROTOCOLE": "${user_config.protocole}",
+        "CWS_DOSSIER": "${user_config.dossier}"
+      }
     }
   }
 }

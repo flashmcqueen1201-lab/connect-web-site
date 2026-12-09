@@ -3,7 +3,8 @@ import { spawn } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { chargerConfig, cheminConfig, dossierDonnees, type SiteConfig } from "./config.ts";
+import { cheminConfig, dossierDonnees, type SiteConfig } from "./config.ts";
+import { chargerConfigAvecPlugin } from "./reglages-plugin.ts";
 import { lancerFormulaire, type Formulaire } from "./formulaire.ts";
 import { creerOutils, type Resultat } from "./outils.ts";
 import { GestionnaireConnexions, ouvrirSelonProtocole } from "./transport/gestionnaire.ts";
@@ -14,12 +15,12 @@ console.info = console.error;
 
 const gestionnaire = new GestionnaireConnexions(ouvrirSelonProtocole);
 const outils = creerOutils({
-  config: () => chargerConfig(),
+  config: () => chargerConfigAvecPlugin(),
   obtenirTransport: (site) => gestionnaire.obtenir(site),
   dossierSauvegardes: path.join(dossierDonnees(), "sauvegardes"),
 });
 
-const serveur = new McpServer({ name: "connect-web-site", version: "0.2.0" });
+const serveur = new McpServer({ name: "connect-web-site", version: "0.3.0" });
 
 const site = z
   .string()
