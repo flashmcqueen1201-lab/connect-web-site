@@ -5,6 +5,8 @@
   "author": {
     "name": "kelia"
   },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "site web",
     "ftp",

@@ -1,11 +1,14 @@
 {
   "name": "connect-web-site",
-  "owner": { "name": "kelia" },
+  "owner": {
+    "name": "kelia"
+  },
   "plugins": [
     {
       "name": "connect-web-site",
       "source": "./",
       "description": "Connecte Claude à votre site web (OVH ou tout hébergeur FTP/SFTP) pour modifier ses fichiers et en ajouter, avec sauvegarde automatique."
     }
-  ]
+  ],
+  "description": "Connecte Claude à votre site web hébergé en FTP/SFTP (OVH ou autre)."
 }
