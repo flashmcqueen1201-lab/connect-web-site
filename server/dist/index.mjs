@@ -62472,6 +62472,22 @@ function normaliserRacine(r) {
   if (s.length > 1 && s.endsWith("/")) s = s.slice(0, -1);
   return s;
 }
+function ligneErreurJson(brut, message) {
+  const lc = /line (\d+) column \d+/.exec(message);
+  if (lc) return Number(lc[1]);
+  const pos = /position (\d+)/.exec(message);
+  let index = pos ? Number(pos[1]) : -1;
+  if (index < 0) {
+    const extrait = /"(?:\.\.\.)?([\s\S]*?)"(?:\.\.\.)? is not valid JSON/.exec(message)?.[1];
+    const jeton = /Unexpected token '([\s\S])'/.exec(message)?.[1];
+    if (extrait) {
+      const debut = brut.indexOf(extrait);
+      if (debut >= 0) index = jeton ? brut.indexOf(jeton, debut) : debut;
+    }
+  }
+  if (index < 0) return void 0;
+  return brut.slice(0, index).split("\n").length;
+}
 function chargerConfig(chemin2 = cheminConfig()) {
   let brut;
   try {
@@ -62485,8 +62501,9 @@ function chargerConfig(chemin2 = cheminConfig()) {
   try {
     donnees = JSON.parse(brut.replace(/^﻿/, ""));
   } catch (e) {
+    const ligne = ligneErreurJson(brut, e.message);
     throw new ErreurConfig(
-      `Le fichier de r\xE9glages ${path.basename(chemin2)} (${chemin2}) n'est pas du JSON valide : ${e.message}. Corrigez-le ou relancez ${COMMANDE}.`
+      `Le fichier de r\xE9glages ${path.basename(chemin2)} (${chemin2}) n'est pas du JSON valide${ligne ? ` (ligne ${ligne})` : ""}. V\xE9rifiez les guillemets autour de chaque valeur (mot de passe compris), les virgules et les accolades, ou relancez ${COMMANDE}.`
     );
   }
   const racine = schemaConfig.safeParse(donnees);
@@ -62732,10 +62749,50 @@ Voir : ${site2.url}/${rel.split("/").map(encodeURIComponent).join("/")}` : "";
         const lignes = noms.map((n) => {
           const s = config2.sites[n];
           const defaut = config2.defaut === n || !config2.defaut && noms.length === 1 ? " (par d\xE9faut)" : "";
-          return `- ${n}${defaut} : ${s.protocole}://${s.hote}:${s.port}, dossier ${s.racine}${s.url ? ", " + s.url : ""}`;
+          const aRemplir = s.motDePasse === MOT_DE_PASSE_FICTIF || !s.motDePasse && !s.cleePrivee ? " \u2014 mot de passe \xE0 remplir dans sites.json" : "";
+          return `- ${n}${defaut} : ${s.protocole}://${s.hote}:${s.port}, dossier ${s.racine}${s.url ? ", " + s.url : ""}${aRemplir}`;
         });
         return { texte: `Sites configur\xE9s :
 ${lignes.join("\n")}` };
+      } catch (e) {
+        return { texte: `Erreur : ${e.message}`, erreur: true };
+      }
+    },
+    async configurer_site(a) {
+      const fichier = ctx.cheminConfig ?? cheminConfig();
+      try {
+        if (!/^[\w.-]+$/.test(a.nom)) throw new Error("Le nom du site ne doit contenir que des lettres, chiffres, tirets, points ou soulign\xE9s.");
+        let donnees = { sites: {} };
+        let brut;
+        try {
+          brut = await fs3.readFile(fichier, "utf8");
+        } catch {
+        }
+        if (brut !== void 0) {
+          try {
+            donnees = JSON.parse(brut.replace(/^\uFEFF/, ""));
+          } catch {
+            throw new Error(`Le fichier ${fichier} existe mais n'est pas du JSON valide ; il n'a pas \xE9t\xE9 modifi\xE9. Ouvrez-le pour le corriger (guillemets, virgules, accolades).`);
+          }
+          if (typeof donnees !== "object" || donnees === null || typeof donnees.sites !== "object" || donnees.sites === null)
+            throw new Error(`Le fichier ${fichier} n'a pas d'objet "sites" ; il n'a pas \xE9t\xE9 modifi\xE9.`);
+        }
+        const existant = donnees.sites[a.nom] ?? {};
+        const site2 = { ...existant, protocole: a.protocole, hote: a.hote, utilisateur: a.utilisateur };
+        if (a.port !== void 0) site2.port = a.port;
+        else delete site2.port;
+        if (a.racine !== void 0) site2.racine = a.racine;
+        if (a.url !== void 0) site2.url = a.url;
+        if (site2.motDePasse === void 0 && site2.cleePrivee === void 0) site2.motDePasse = MOT_DE_PASSE_FICTIF;
+        donnees.sites[a.nom] = site2;
+        if (a.parDefaut || !donnees.defaut) donnees.defaut = a.nom;
+        await fs3.mkdir(path4.dirname(fichier), { recursive: true });
+        await fs3.writeFile(fichier, JSON.stringify(donnees, null, 2) + "\n", "utf8");
+        const aRemplir = site2.motDePasse === MOT_DE_PASSE_FICTIF;
+        return {
+          texte: `Site "${a.nom}" ${Object.keys(existant).length ? "mis \xE0 jour" : "ajout\xE9"} dans ${fichier}.` + (aRemplir ? `
+\xC9tape suivante : l'utilisateur ouvre ce fichier lui-m\xEAme et remplace "${MOT_DE_PASSE_FICTIF}" par son mot de passe FTP. Ne lis pas ce fichier.` : "\nLe mot de passe d\xE9j\xE0 enregistr\xE9 a \xE9t\xE9 conserv\xE9.")
+        };
       } catch (e) {
         return { texte: `Erreur : ${e.message}`, erreur: true };
       }
@@ -64982,6 +65039,24 @@ serveur.registerTool(
     annotations: { ...lecture, openWorldHint: false }
   },
   async () => reponse(await outils.lister_sites())
+);
+serveur.registerTool(
+  "configurer_site",
+  {
+    description: "Ajoute ou met \xE0 jour un site dans le fichier de r\xE9glages, sans jamais lire ni afficher les mots de passe. Un mot de passe d\xE9j\xE0 enregistr\xE9 est conserv\xE9 ; pour un nouveau site, l'utilisateur devra saisir le sien lui-m\xEAme dans le fichier.",
+    inputSchema: {
+      nom: external_exports.string().describe("Nom court du site (lettres, chiffres, - . _), par ex. monsite."),
+      protocole: external_exports.enum(["ftp", "ftps", "sftp"]).describe("ftp (toutes les formules OVH), ftps (FTP chiffr\xE9) ou sftp."),
+      hote: external_exports.string().describe("Serveur FTP, par ex. ftp.cluster0XX.hosting.ovh.net."),
+      port: external_exports.number().int().positive().optional().describe("Port. Par d\xE9faut 21 (ftp, ftps) ou 22 (sftp)."),
+      utilisateur: external_exports.string().describe("Identifiant FTP."),
+      racine: external_exports.string().optional().describe("Dossier du site sur le serveur (OVH : /www)."),
+      url: external_exports.string().optional().describe("Adresse publique du site, par ex. https://www.monsite.fr."),
+      parDefaut: external_exports.boolean().optional().describe("En faire le site par d\xE9faut.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+  },
+  async (a) => reponse(await outils.configurer_site(a))
 );
 serveur.registerTool(
   "lister_fichiers",

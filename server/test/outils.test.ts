@@ -277,3 +277,65 @@ describe("sécurité", () => {
     assert.match(r.texte, /autre/);
   });
 });
+
+describe("configurer_site (correctif de relecture)", async () => {
+  const { chargerConfig } = await import("../src/config.ts");
+  function ctxFichier() {
+    const f = path.join(tmp(), "sites.json");
+    const outils = creerOutils({
+      config: () => chargerConfig(f),
+      cheminConfig: f,
+      obtenirTransport: async () => new TransportMemoire(),
+      dossierSauvegardes: tmp(),
+    });
+    return { f, outils };
+  }
+  const champs = { nom: "monsite", protocole: "ftp" as const, hote: "ftp.cluster0.hosting.ovh.net", utilisateur: "login", racine: "/www", url: "https://monsite.fr" };
+
+  it("crée le fichier avec le mot de passe à remplir et le site par défaut", async () => {
+    const { f, outils } = ctxFichier();
+    const r = await outils.configurer_site(champs);
+    assert.ok(!r.erreur, r.texte);
+    const json = JSON.parse(fs.readFileSync(f, "utf8"));
+    assert.equal(json.sites.monsite.motDePasse, "À REMPLIR PAR VOUS");
+    assert.equal(json.sites.monsite.hote, "ftp.cluster0.hosting.ovh.net");
+    assert.equal(json.defaut, "monsite");
+    assert.ok(r.texte.includes(f));
+  });
+
+  it("met à jour un site sans toucher au mot de passe ni aux autres sites, et ne l'affiche jamais", async () => {
+    const { f, outils } = ctxFichier();
+    fs.writeFileSync(
+      f,
+      JSON.stringify({
+        defaut: "monsite",
+        sites: {
+          monsite: { protocole: "ftp", hote: "ancien", utilisateur: "login", motDePasse: "vrai-mdp-456" },
+          autre: { protocole: "sftp", hote: "h2", utilisateur: "u2", motDePasse: "autre-mdp-789" },
+        },
+      }),
+    );
+    const r = await outils.configurer_site({ ...champs, protocole: "ftps" });
+    assert.ok(!r.erreur, r.texte);
+    const json = JSON.parse(fs.readFileSync(f, "utf8"));
+    assert.equal(json.sites.monsite.motDePasse, "vrai-mdp-456");
+    assert.equal(json.sites.monsite.protocole, "ftps");
+    assert.equal(json.sites.autre.motDePasse, "autre-mdp-789");
+    assert.ok(!r.texte.includes("vrai-mdp-456") && !r.texte.includes("autre-mdp-789"));
+  });
+
+  it("fichier existant illisible : erreur sans son contenu, fichier intact", async () => {
+    const { f, outils } = ctxFichier();
+    fs.writeFileSync(f, '{"sites": {"a": {"motDePasse": secretXYZ}}}');
+    const r = await outils.configurer_site(champs);
+    assert.equal(r.erreur, true);
+    assert.ok(!r.texte.includes("secretXYZ"));
+    assert.match(fs.readFileSync(f, "utf8"), /secretXYZ/);
+  });
+
+  it("lister_sites signale un mot de passe encore à remplir", async () => {
+    const { outils } = ctxFichier();
+    await outils.configurer_site(champs);
+    assert.match((await outils.lister_sites()).texte, /mot de passe à remplir/);
+  });
+});

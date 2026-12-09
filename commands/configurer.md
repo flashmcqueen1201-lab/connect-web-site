@@ -4,19 +4,20 @@ description: Configurer la connexion à votre site web (OVH ou autre hébergeur 
 
 Aide l'utilisateur à connecter son site web au plugin connect-web-site. Parle en français, simplement.
 
-## 1. Trouver le fichier de réglages
+**Règle absolue : ne lis jamais le fichier de réglages `sites.json`** (ni avec Read, ni avec cat, type, Get-Content ou autre), et ne l'édite pas avec Edit ou Write : il contient des mots de passe. Utilise uniquement les outils `lister_sites` et `configurer_site`.
 
-Le fichier est `~/.connect-web-site/sites.json` (sous Windows : `%USERPROFILE%\.connect-web-site\sites.json`), sauf si la variable d'environnement `CONNECT_WEB_SITE_CONFIG` indique un autre chemin. Vérifie s'il existe déjà.
+## 1. Voir ce qui existe
 
-- S'il existe : lis-le, montre les sites déjà configurés (**sans jamais afficher les mots de passe**) et demande si l'utilisateur veut en ajouter un ou en modifier un.
-- Sinon : il sera créé à partir du modèle `${CLAUDE_PLUGIN_ROOT}/modele-sites.json`.
+Appelle `lister_sites`.
+- S'il y a déjà des sites : montre-les et demande si l'utilisateur veut en ajouter un ou en modifier un.
+- S'il n'y en a pas (erreur « aucun site configuré ») : on en crée un.
 
-## 2. Demander les informations (pas le mot de passe)
+## 2. Demander les informations (jamais le mot de passe)
 
 Pose ces questions une à une, en proposant les valeurs habituelles :
 
 1. **Un nom court pour le site** (par ex. `monsite`).
-2. **Le protocole** : `ftp` (tous les hébergements OVH), `ftps` (FTP chiffré) ou `sftp` (seulement sur certaines formules OVH ; port 22).
+2. **Le protocole** : `ftp` (toutes les formules OVH), `ftps` (FTP chiffré) ou `sftp` (seulement sur certaines formules OVH ; port 22).
 3. **L'hôte FTP** (par ex. `ftp.cluster0XX.hosting.ovh.net`).
 4. **L'identifiant FTP**.
 5. **Le dossier du site** sur le serveur : chez OVH c'est `/www`.
@@ -24,16 +25,16 @@ Pose ces questions une à une, en proposant les valeurs habituelles :
 
 Aide OVH, si l'utilisateur ne sait pas où trouver ces informations : Espace client OVHcloud → **Web Cloud** → **Hébergements** → choisir l'hébergement → onglet **FTP - SSH**. On y trouve le serveur FTP, l'identifiant, et un bouton pour changer le mot de passe s'il l'a oublié.
 
-**Ne demande jamais le mot de passe dans la conversation et ne l'écris jamais toi-même.** Si l'utilisateur le donne quand même, ne le recopie pas : dis-lui de le saisir lui-même dans le fichier.
+**Ne demande jamais le mot de passe dans la conversation.** Si l'utilisateur le donne quand même, ne le recopie nulle part et dis-lui de le saisir lui-même dans le fichier.
 
-## 3. Écrire le fichier
+## 3. Enregistrer
 
-Crée ou mets à jour le fichier avec ces valeurs. Pour un nouveau site, mets `"motDePasse": "À REMPLIR PAR VOUS"`. S'il n'y a qu'un site, mets aussi `"defaut"` à son nom. Ne touche pas aux mots de passe déjà présents.
+Appelle `configurer_site` avec ces valeurs. L'outil crée le fichier si besoin, conserve un mot de passe déjà enregistré et, pour un nouveau site, met `À REMPLIR PAR VOUS` à la place du mot de passe. Sa réponse indique le chemin du fichier.
 
 ## 4. Le mot de passe
 
-Dis à l'utilisateur d'ouvrir le fichier (donne le chemin complet) dans un éditeur de texte, de remplacer `À REMPLIR PAR VOUS` par son mot de passe FTP, puis d'enregistrer. Attends qu'il confirme.
+Si la réponse indique que le mot de passe est à remplir : dis à l'utilisateur d'ouvrir ce fichier (donne le chemin complet) dans un éditeur de texte comme le Bloc-notes, de remplacer `À REMPLIR PAR VOUS` par son mot de passe FTP **en gardant les guillemets autour**, puis d'enregistrer. Attends qu'il confirme.
 
 ## 5. Tester
 
-Appelle `lister_fichiers` sur le site. Si ça marche, montre ce qu'il y a à la racine et demande s'il reconnaît ses fichiers. Sinon, explique l'erreur simplement (hôte, identifiant ou mot de passe incorrect ; protocole non disponible sur sa formule) et propose de corriger.
+Appelle `lister_fichiers` sur le site. Si ça marche, montre ce qu'il y a à la racine et demande s'il reconnaît ses fichiers. Sinon, explique l'erreur simplement (hôte, identifiant ou mot de passe incorrect ; protocole non disponible sur sa formule ; guillemets oubliés dans le fichier) et propose de corriger.

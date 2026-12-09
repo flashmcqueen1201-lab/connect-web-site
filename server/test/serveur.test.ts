@@ -12,6 +12,7 @@ const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist
 
 const OUTILS = [
   "lister_sites",
+  "configurer_site",
   "lister_fichiers",
   "lire_fichier",
   "ecrire_fichier",
@@ -57,7 +58,7 @@ describe("serveur MCP empaqueté", () => {
     await srv?.arreter();
   });
 
-  it("expose exactement les 11 outils, décrits en français", async () => {
+  it("expose exactement les 12 outils, décrits en français", async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).sort(), [...OUTILS].sort());
     for (const t of tools) assert.ok((t.description ?? "").length > 20, t.name);
@@ -98,7 +99,7 @@ describe("serveur MCP empaqueté", () => {
       }),
     );
     try {
-      assert.equal((await c.listTools()).tools.length, 11);
+      assert.equal((await c.listTools()).tools.length, 12);
     } finally {
       await c.close();
     }

@@ -41,6 +41,26 @@ serveur.registerTool(
 );
 
 serveur.registerTool(
+  "configurer_site",
+  {
+    description:
+      "Ajoute ou met à jour un site dans le fichier de réglages, sans jamais lire ni afficher les mots de passe. Un mot de passe déjà enregistré est conservé ; pour un nouveau site, l'utilisateur devra saisir le sien lui-même dans le fichier.",
+    inputSchema: {
+      nom: z.string().describe("Nom court du site (lettres, chiffres, - . _), par ex. monsite."),
+      protocole: z.enum(["ftp", "ftps", "sftp"]).describe("ftp (toutes les formules OVH), ftps (FTP chiffré) ou sftp."),
+      hote: z.string().describe("Serveur FTP, par ex. ftp.cluster0XX.hosting.ovh.net."),
+      port: z.number().int().positive().optional().describe("Port. Par défaut 21 (ftp, ftps) ou 22 (sftp)."),
+      utilisateur: z.string().describe("Identifiant FTP."),
+      racine: z.string().optional().describe("Dossier du site sur le serveur (OVH : /www)."),
+      url: z.string().optional().describe("Adresse publique du site, par ex. https://www.monsite.fr."),
+      parDefaut: z.boolean().optional().describe("En faire le site par défaut."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async (a) => reponse(await outils.configurer_site(a)),
+);
+
+serveur.registerTool(
   "lister_fichiers",
   {
     description:

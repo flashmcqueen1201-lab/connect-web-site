@@ -68,6 +68,24 @@ function normaliserRacine(r: string | undefined): string {
   return s;
 }
 
+/** Numéro de ligne de l'erreur JSON, sans jamais renvoyer le texte du fichier. */
+function ligneErreurJson(brut: string, message: string): number | undefined {
+  const lc = /line (\d+) column \d+/.exec(message);
+  if (lc) return Number(lc[1]);
+  const pos = /position (\d+)/.exec(message);
+  let index = pos ? Number(pos[1]) : -1;
+  if (index < 0) {
+    const extrait = /"(?:\.\.\.)?([\s\S]*?)"(?:\.\.\.)? is not valid JSON/.exec(message)?.[1];
+    const jeton = /Unexpected token '([\s\S])'/.exec(message)?.[1];
+    if (extrait) {
+      const debut = brut.indexOf(extrait);
+      if (debut >= 0) index = jeton ? brut.indexOf(jeton, debut) : debut;
+    }
+  }
+  if (index < 0) return undefined;
+  return brut.slice(0, index).split("\n").length;
+}
+
 export function chargerConfig(chemin: string = cheminConfig()): Config {
   let brut: string;
   try {
@@ -82,9 +100,13 @@ export function chargerConfig(chemin: string = cheminConfig()): Config {
   try {
     donnees = JSON.parse(brut.replace(/^﻿/, ""));
   } catch (e) {
+    // Le message de JSON.parse cite un extrait du fichier, qui peut contenir le mot de passe :
+    // on n'en garde que le numéro de ligne.
+    const ligne = ligneErreurJson(brut, (e as Error).message);
     throw new ErreurConfig(
-      `Le fichier de réglages ${path.basename(chemin)} (${chemin}) n'est pas du JSON valide : ` +
-        `${(e as Error).message}. Corrigez-le ou relancez ${COMMANDE}.`,
+      `Le fichier de réglages ${path.basename(chemin)} (${chemin}) n'est pas du JSON valide` +
+        `${ligne ? ` (ligne ${ligne})` : ""}. Vérifiez les guillemets autour de chaque valeur (mot de passe compris), ` +
+        `les virgules et les accolades, ou relancez ${COMMANDE}.`,
     );
   }
   const racine = schemaConfig.safeParse(donnees);

@@ -110,3 +110,17 @@ describe("resoudreSite", () => {
     assert.throws(() => resoudreSite(c, "a"), /mot de passe[\s\S]*sites\.json/);
   });
 });
+
+describe("correctifs de relecture", () => {
+  it("JSON invalide à cause d'un mot de passe sans guillemets : le mot de passe n'apparaît pas", () => {
+    const f = ecrireConfig('{"sites":{"a":{"protocole":"ftp","hote":"h","utilisateur":"u","motDePasse": Tr0ub4dor&3xyz}}}');
+    assert.throws(
+      () => chargerConfig(f),
+      (e: Error) => e instanceof ErreurConfig && !e.message.includes("Tr0ub4dor") && !e.message.includes("4dor") && /JSON/.test(e.message),
+    );
+  });
+  it("JSON invalide sur plusieurs lignes : indique la ligne", () => {
+    const f = ecrireConfig('{\n  "sites": {\n    "a": { "motDePasse": secret123 }\n  }\n}');
+    assert.throws(() => chargerConfig(f), (e: Error) => /ligne 3/.test(e.message) && !e.message.includes("secret123"));
+  });
+});
