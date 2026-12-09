@@ -1,9 +1,10 @@
 {
   "name": "connect-web-site",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Connecte Claude à votre site web (OVH ou tout hébergeur FTP/SFTP) pour modifier ses fichiers et en ajouter, avec sauvegarde automatique avant chaque changement.",
   "author": {
-    "name": "kelia"
+    "name": "flashmcqueen1201-lab",
+    "url": "https://github.com/flashmcqueen1201-lab"
   },
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
@@ -42,13 +43,8 @@
     "protocole": {
       "type": "string",
       "title": "Protocole",
-      "description": "ftp marche sur toutes les offres OVH ; sftp seulement sur les offres Pro et plus",
-      "default": "ftp",
-      "options": [
-        "ftp",
-        "ftps",
-        "sftp"
-      ]
+      "description": "ftp (toutes les offres OVH), ftps (FTP chiffré) ou sftp (offres Pro et plus)",
+      "default": "ftp"
     },
     "dossier": {
       "type": "string",

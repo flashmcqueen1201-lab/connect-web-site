@@ -20,7 +20,7 @@ const outils = creerOutils({
   dossierSauvegardes: path.join(dossierDonnees(), "sauvegardes"),
 });
 
-const serveur = new McpServer({ name: "connect-web-site", version: "0.3.0" });
+const serveur = new McpServer({ name: "connect-web-site", version: "0.3.1" });
 
 const site = z
   .string()

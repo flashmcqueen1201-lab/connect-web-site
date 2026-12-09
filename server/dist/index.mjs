@@ -62636,22 +62636,22 @@ function siteDepuisEnv(env) {
     const v = (env[k] ?? "").trim();
     return v.startsWith("${") ? "" : v;
   };
-  const hote = val("CWS_SERVEUR");
-  const utilisateur = val("CWS_IDENTIFIANT");
-  const motDePasse = env.CWS_MOT_DE_PASSE?.startsWith("${") ? "" : env.CWS_MOT_DE_PASSE ?? "";
+  const hote = val("CLAUDE_PLUGIN_OPTION_SERVEUR");
+  const utilisateur = val("CLAUDE_PLUGIN_OPTION_IDENTIFIANT");
+  const motDePasse = env.CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE?.startsWith("${") ? "" : env.CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE ?? "";
   if (!hote || !utilisateur || !motDePasse) return null;
-  const p = val("CWS_PROTOCOLE").toLowerCase();
+  const p = val("CLAUDE_PLUGIN_OPTION_PROTOCOLE").toLowerCase();
   const protocole = p === "sftp" || p === "ftps" ? p : "ftp";
-  let url2 = val("CWS_ADRESSE");
+  let url2 = val("CLAUDE_PLUGIN_OPTION_ADRESSE");
   if (url2 && !/^[a-z]+:\/\//i.test(url2)) url2 = "https://" + url2;
   url2 = url2.replace(/\/+$/, "") || void 0;
-  const dossier = val("CWS_DOSSIER") || "/www";
+  const dossier = val("CLAUDE_PLUGIN_OPTION_DOSSIER") || "/www";
   const racine = "/" + dossier.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
   return {
     nom: nomDepuisUrl(url2 ?? hote),
     protocole,
     hote,
-    port: portChoisi(val("CWS_PORT")) ?? (protocole === "sftp" ? 22 : 21),
+    port: portChoisi(val("CLAUDE_PLUGIN_OPTION_PORT")) ?? (protocole === "sftp" ? 22 : 21),
     utilisateur,
     motDePasse,
     racine,
@@ -65344,7 +65344,7 @@ var outils = creerOutils({
   obtenirTransport: (site2) => gestionnaire.obtenir(site2),
   dossierSauvegardes: path8.join(dossierDonnees(), "sauvegardes")
 });
-var serveur = new McpServer({ name: "connect-web-site", version: "0.3.0" });
+var serveur = new McpServer({ name: "connect-web-site", version: "0.3.1" });
 var site = external_exports.string().optional().describe("Nom du site (voir lister_sites). Facultatif : le site par d\xE9faut est utilis\xE9.");
 var chemin = (d) => external_exports.string().describe(d);
 var reponse = (r) => ({ content: [{ type: "text", text: r.texte }], isError: r.erreur ?? false });

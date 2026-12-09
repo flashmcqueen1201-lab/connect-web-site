@@ -7,12 +7,12 @@ import { siteDepuisEnv, chargerConfigAvecPlugin } from "../src/reglages-plugin.t
 import { enregistrerSite } from "../src/reglages.ts";
 
 const env = {
-  CWS_ADRESSE: "www.ma-boulangerie.fr",
-  CWS_SERVEUR: "ftp.cluster0.hosting.ovh.net",
-  CWS_IDENTIFIANT: "boulang",
-  CWS_MOT_DE_PASSE: "mdp-du-plugin",
-  CWS_PROTOCOLE: "ftp",
-  CWS_DOSSIER: "/www",
+  CLAUDE_PLUGIN_OPTION_ADRESSE: "www.ma-boulangerie.fr",
+  CLAUDE_PLUGIN_OPTION_SERVEUR: "ftp.cluster0.hosting.ovh.net",
+  CLAUDE_PLUGIN_OPTION_IDENTIFIANT: "boulang",
+  CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE: "mdp-du-plugin",
+  CLAUDE_PLUGIN_OPTION_PROTOCOLE: "ftp",
+  CLAUDE_PLUGIN_OPTION_DOSSIER: "/www",
 };
 const absent = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cws-pl-")), "sites.json");
 
@@ -30,20 +30,20 @@ describe("réglages du plugin (bouton Connecter)", () => {
 
   it("rien de réglé, ou valeurs non remplacées : pas de site", () => {
     assert.equal(siteDepuisEnv({}), null);
-    assert.equal(siteDepuisEnv({ ...env, CWS_SERVEUR: "" }), null);
-    assert.equal(siteDepuisEnv({ ...env, CWS_SERVEUR: "${user_config.serveur}" }), null);
-    assert.equal(siteDepuisEnv({ ...env, CWS_MOT_DE_PASSE: "" }), null);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_SERVEUR: "" }), null);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_SERVEUR: "${user_config.serveur}" }), null);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE: "" }), null);
   });
 
   it("port personnalisé facultatif", () => {
-    assert.equal(siteDepuisEnv({ ...env, CWS_PORT: "2121" })!.port, 2121);
-    assert.equal(siteDepuisEnv({ ...env, CWS_PORT: "" })!.port, 21);
-    assert.equal(siteDepuisEnv({ ...env, CWS_PORT: "abc" })!.port, 21);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_PORT: "2121" })!.port, 2121);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_PORT: "" })!.port, 21);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_PORT: "abc" })!.port, 21);
   });
 
   it("sftp : port 22, protocole inconnu ramené à ftp", () => {
-    assert.equal(siteDepuisEnv({ ...env, CWS_PROTOCOLE: "sftp" })!.port, 22);
-    assert.equal(siteDepuisEnv({ ...env, CWS_PROTOCOLE: "nimporte" })!.protocole, "ftp");
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_PROTOCOLE: "sftp" })!.port, 22);
+    assert.equal(siteDepuisEnv({ ...env, CLAUDE_PLUGIN_OPTION_PROTOCOLE: "nimporte" })!.protocole, "ftp");
   });
 
   it("sans fichier sites.json : le site du plugin suffit et devient le site par défaut", () => {

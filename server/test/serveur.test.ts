@@ -142,13 +142,13 @@ describe("serveur MCP empaqueté", () => {
   it("réglages du plugin (bouton Configurer) : site utilisable sans sites.json", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cws-plug-"));
     const c = await connecter(path.join(dir, "sites.json"), {
-      CWS_ADRESSE: "www.essai-plugin.fr",
-      CWS_SERVEUR: "127.0.0.1",
-      CWS_IDENTIFIANT: "test",
-      CWS_MOT_DE_PASSE: "secret-du-test",
-      CWS_PROTOCOLE: "ftp",
-      CWS_DOSSIER: "/www",
-      CWS_PORT: String(srv.site.port),
+      CLAUDE_PLUGIN_OPTION_ADRESSE: "www.essai-plugin.fr",
+      CLAUDE_PLUGIN_OPTION_SERVEUR: "127.0.0.1",
+      CLAUDE_PLUGIN_OPTION_IDENTIFIANT: "test",
+      CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE: "secret-du-test",
+      CLAUDE_PLUGIN_OPTION_PROTOCOLE: "ftp",
+      CLAUDE_PLUGIN_OPTION_DOSSIER: "/www",
+      CLAUDE_PLUGIN_OPTION_PORT: String(srv.site.port),
     });
     try {
       const sites = await c.callTool({ name: "lister_sites", arguments: {} });

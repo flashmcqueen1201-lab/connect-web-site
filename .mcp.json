@@ -6,12 +6,12 @@
         "${CLAUDE_PLUGIN_ROOT}/server/dist/index.mjs"
       ],
       "env": {
-        "CWS_ADRESSE": "${user_config.adresse}",
-        "CWS_SERVEUR": "${user_config.serveur}",
-        "CWS_IDENTIFIANT": "${user_config.identifiant}",
-        "CWS_MOT_DE_PASSE": "${user_config.motDePasse}",
-        "CWS_PROTOCOLE": "${user_config.protocole}",
-        "CWS_DOSSIER": "${user_config.dossier}"
+        "CLAUDE_PLUGIN_OPTION_ADRESSE": "${user_config.adresse}",
+        "CLAUDE_PLUGIN_OPTION_SERVEUR": "${user_config.serveur}",
+        "CLAUDE_PLUGIN_OPTION_IDENTIFIANT": "${user_config.identifiant}",
+        "CLAUDE_PLUGIN_OPTION_MOT_DE_PASSE": "${user_config.motDePasse}",
+        "CLAUDE_PLUGIN_OPTION_PROTOCOLE": "${user_config.protocole}",
+        "CLAUDE_PLUGIN_OPTION_DOSSIER": "${user_config.dossier}"
       }
     }
   }
