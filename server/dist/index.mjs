@@ -62574,7 +62574,10 @@ var ErreurChemin = class extends Error {
   }
 };
 function resoudreChemin(racine, chemin2) {
-  const brut = (chemin2 ?? "").replace(/\\/g, "/");
+  let brut = (chemin2 ?? "").replace(/\\/g, "/");
+  if (racine !== "/" && brut.startsWith("/") && (brut === racine || brut.startsWith(racine + "/"))) {
+    brut = brut.slice(racine.length);
+  }
   const relatif = brut.replace(/^\/+/, "");
   const norm = path2.posix.normalize(relatif === "" ? "." : relatif);
   if (racine !== "/" && (norm === ".." || norm.startsWith("../"))) {
@@ -62607,16 +62610,39 @@ var TAILLE_MAX_LECTURE = 1048576;
 function estBinaire(buf) {
   return buf.subarray(0, 8192).includes(0);
 }
+var VERS_1252 = (() => {
+  const d = new TextDecoder("windows-1252");
+  const table = /* @__PURE__ */ new Map();
+  for (let b = 0; b < 256; b++) table.set(d.decode(Uint8Array.of(b)), b);
+  return table;
+})();
 function decoder(buf) {
   try {
     const texte = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(buf);
     return { texte, encodage: "utf-8" };
   } catch {
-    return { texte: buf.toString("latin1"), encodage: "latin1" };
+    return { texte: new TextDecoder("windows-1252").decode(buf), encodage: "windows-1252" };
   }
 }
+function encodable(texte, encodage) {
+  if (encodage === "utf-8") return true;
+  for (const ch of texte) if (!VERS_1252.has(ch)) return false;
+  return true;
+}
+function versEntites(texte) {
+  let r = "";
+  for (const ch of texte) r += VERS_1252.has(ch) ? ch : `&#${ch.codePointAt(0)};`;
+  return r;
+}
 function encoder(texte, encodage) {
-  return Buffer.from(texte, encodage === "latin1" ? "latin1" : "utf8");
+  if (encodage === "utf-8") return Buffer.from(texte, "utf8");
+  const octets = [];
+  for (const ch of texte) {
+    const b = VERS_1252.get(ch);
+    if (b === void 0) throw new Error(`Le caract\xE8re \xAB ${ch} \xBB n'existe pas en windows-1252.`);
+    octets.push(b);
+  }
+  return Buffer.from(octets);
 }
 
 // src/sauvegardes.ts
@@ -62736,6 +62762,18 @@ function creerOutils(ctx) {
     const { id } = await sauvegardes.sauvegarder(rel, ancien, action);
     return { existant, ancien, id };
   }
+  async function apresSauvegarde(id, rel, op) {
+    try {
+      return await op();
+    } catch (e) {
+      if (!id) throw e;
+      const msg = e instanceof Error ? e.message : String(e);
+      throw new Error(
+        `${msg}
+L'ancienne version de "${rel}" a \xE9t\xE9 sauvegard\xE9e avant l'\xE9chec (sauvegarde ${id}) ; elle peut avoir \xE9t\xE9 modifi\xE9e ou retir\xE9e du site. ${RAPPEL_RESTAURER}`
+      );
+    }
+  }
   function lienPage(site2, rel) {
     return site2.url ? `
 Voir : ${site2.url}/${rel.split("/").map(encodeURIComponent).join("/")}` : "";
@@ -62847,12 +62885,18 @@ ${texte}`;
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, rel(c), "ecrire");
         let encodage = ancien ? decoder(ancien).encodage : "utf-8";
+        let contenu = a.contenu;
         let noteEncodage = "";
-        if (encodage === "latin1" && /[^\x00-\xff]/.test(a.contenu)) {
-          encodage = "utf-8";
-          noteEncodage = "\nAttention : le fichier \xE9tait en Latin-1 mais le nouveau texte contient des caract\xE8res impossibles en Latin-1 ; il a \xE9t\xE9 enregistr\xE9 en UTF-8.";
+        if (!encodable(contenu, encodage)) {
+          if (/\.(html?|php)$/i.test(c)) {
+            contenu = versEntites(contenu);
+            noteEncodage = "\nNote : certains caract\xE8res absents de l'encodage du fichier (windows-1252) ont \xE9t\xE9 \xE9crits en entit\xE9s HTML (&#\u2026;), ils s'afficheront normalement.";
+          } else {
+            encodage = "utf-8";
+            noteEncodage = "\nAttention : le fichier \xE9tait en windows-1252 (Latin-1) mais le nouveau texte contient des caract\xE8res impossibles dans cet encodage ; il a \xE9t\xE9 enregistr\xE9 en UTF-8.";
+          }
         }
-        await tr.ecrire(c, encoder(a.contenu, encodage));
+        await apresSauvegarde(id, rel(c), () => tr.ecrire(c, encoder(contenu, encodage)));
         const action = ancien ? `modifi\xE9 (ancienne version sauvegard\xE9e : ${id})` : "cr\xE9\xE9";
         return `Fichier ${rel(c)} ${action}.${noteEncodage}${lienPage(site2, rel(c))}
 ${RAPPEL_RESTAURER}`;
@@ -62871,7 +62915,7 @@ ${RAPPEL_RESTAURER}`;
         if (!st.isFile()) throw new Error(`"${a.cheminLocal}" n'est pas un fichier.`);
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, rel(c), "envoyer");
-        await tr.envoyerFichier(a.cheminLocal, c);
+        await apresSauvegarde(id, rel(c), () => tr.envoyerFichier(a.cheminLocal, c));
         const action = ancien ? `remplac\xE9 (ancienne version sauvegard\xE9e : ${id})` : "envoy\xE9";
         return `Fichier ${rel(c)} ${action} (${taille(st.size)}).${lienPage(site2, rel(c))}
 ${RAPPEL_RESTAURER}`;
@@ -62910,13 +62954,15 @@ ${RAPPEL_RESTAURER}`;
         if (!src) throw new Error(`"${rel(de)}" n'existe pas sur le site.`);
         const cible = await tr.stat(vers);
         let note = "";
+        let idCible;
         if (cible) {
           if (cible.type === "dossier") throw new Error(`"${rel(vers)}" existe d\xE9j\xE0 et c'est un dossier.`);
           const { id } = await sauvegarderSiFichier(tr, sauvegardes, vers, rel(vers), "renommer");
-          await tr.supprimerFichier(vers);
+          idCible = id;
+          await apresSauvegarde(idCible, rel(vers), () => tr.supprimerFichier(vers));
           note = ` L'ancien "${rel(vers)}" a \xE9t\xE9 remplac\xE9 (sauvegarde : ${id}).`;
         }
-        await tr.renommer(de, vers);
+        await apresSauvegarde(idCible, rel(vers), () => tr.renommer(de, vers));
         return `"${rel(de)}" renomm\xE9 en "${rel(vers)}".${note}${cible ? "\n" + RAPPEL_RESTAURER : ""}`;
       });
     },
@@ -62954,7 +63000,7 @@ ${RAPPEL_RESTAURER}`;
         const c = abs(entree.chemin);
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, entree.chemin, "restaurer");
-        await tr.ecrire(c, contenu);
+        await apresSauvegarde(id, entree.chemin, () => tr.ecrire(c, contenu));
         const note = ancien ? ` La version actuelle a d'abord \xE9t\xE9 sauvegard\xE9e (${id}).` : "";
         return `Fichier ${entree.chemin} restaur\xE9 depuis la sauvegarde ${entree.id}.${note}${lienPage(site2, entree.chemin)}`;
       });

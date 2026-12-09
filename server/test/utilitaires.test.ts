@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { resoudreChemin, cheminRelatif, ErreurChemin } from "../src/chemins.ts";
 import { masquer } from "../src/secrets.ts";
-import { estBinaire, decoder, encoder } from "../src/encodage.ts";
+import { estBinaire, decoder, encoder, encodable } from "../src/encodage.ts";
 
 describe("resoudreChemin", () => {
   it("joint au dossier racine", () => {
@@ -61,8 +61,17 @@ describe("encodage", () => {
   it("décode l'UTF-8", () => {
     assert.deepEqual(decoder(Buffer.from("café", "utf8")), { texte: "café", encodage: "utf-8" });
   });
-  it("replie sur Latin-1", () => {
-    assert.deepEqual(decoder(Buffer.from([0x63, 0x61, 0x66, 0xe9])), { texte: "café", encodage: "latin1" });
+  it("replie sur windows-1252 (Latin-1 étendu)", () => {
+    assert.deepEqual(decoder(Buffer.from([0x63, 0x61, 0x66, 0xe9])), { texte: "café", encodage: "windows-1252" });
+    assert.equal(decoder(Buffer.from([0x80, 0x9c, 0x92, 0xe9])).texte, "€œ’é");
+  });
+  it("encode € œ ’ … en windows-1252", () => {
+    assert.deepEqual(encoder("€œ’…é", "windows-1252"), Buffer.from([0x80, 0x9c, 0x92, 0x85, 0xe9]));
+  });
+  it("sait dire si un texte tient en windows-1252", () => {
+    assert.equal(encodable("10 € — cœur", "windows-1252"), true);
+    assert.equal(encodable("flèche →", "windows-1252"), false);
+    assert.equal(encodable("😀", "utf-8"), true);
   });
   it("retire le BOM UTF-8", () => {
     const r = decoder(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("ok")]));
@@ -70,9 +79,21 @@ describe("encodage", () => {
     assert.equal(r.encodage, "utf-8");
   });
   it("encode en Latin-1 et fait l'aller-retour", () => {
-    assert.equal(encoder("café", "latin1").length, 4);
-    for (const e of ["utf-8", "latin1"] as const) {
+    assert.equal(encoder("café", "windows-1252").length, 4);
+    for (const e of ["utf-8", "windows-1252"] as const) {
       assert.equal(decoder(encoder("Élève à l'école", e)).texte, "Élève à l'école");
     }
+  });
+});
+
+describe("chemin absolu du serveur (correctif de relecture)", () => {
+  it("/www/index.html avec la racine /www vise /www/index.html, pas /www/www/index.html", () => {
+    assert.equal(resoudreChemin("/www", "/www/index.html"), "/www/index.html");
+    assert.equal(resoudreChemin("/www", "/www"), "/www");
+    assert.equal(resoudreChemin("/www", "\\www\\img\\a.png"), "/www/img/a.png");
+  });
+  it("ne retire pas un préfixe qui ressemble seulement à la racine", () => {
+    assert.equal(resoudreChemin("/www", "/wwwx/a"), "/www/wwwx/a");
+    assert.equal(resoudreChemin("/www", "www/index.html"), "/www/www/index.html");
   });
 });

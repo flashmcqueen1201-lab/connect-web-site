@@ -11,7 +11,7 @@ Plugin Claude Code qui connecte Claude à **votre site web** (hébergé chez OVH
 ## Prérequis
 
 - [Claude Code](https://claude.com/claude-code)
-- [Node.js](https://nodejs.org) version 18 ou plus récente. Rien d'autre à installer.
+- [Node.js](https://nodejs.org) version 22.12 ou plus récente (la version « LTS » proposée sur le site convient). Rien d'autre à installer.
 
 ## Installation
 
@@ -84,6 +84,7 @@ Le fichier `sites.json` peut contenir plusieurs sites. Indiquez celui à utilise
 | Outil | Rôle |
 |---|---|
 | `lister_sites` | voir les sites configurés |
+| `configurer_site` | ajouter ou modifier un site (sans jamais lire les mots de passe) |
 | `lister_fichiers` | voir le contenu d'un dossier |
 | `lire_fichier` | lire un fichier texte (1 Mo max) |
 | `ecrire_fichier` | créer ou modifier un fichier texte |
@@ -108,7 +109,7 @@ Chaque sauvegarde est dans un dossier daté, et `journal.jsonl` en garde la list
 ## Sécurité
 
 - En `ftp` simple, le mot de passe circule **en clair** sur Internet. Si votre hébergeur le permet, préférez `ftps` ou `sftp`.
-- Claude ne voit jamais votre mot de passe : il est masqué dans tous les messages.
+- Claude ne voit jamais votre mot de passe : il est masqué dans tous les messages, et Claude a pour consigne de ne jamais ouvrir `sites.json`.
 - Les fichiers sensibles (`.htaccess`, `wp-config.php`, `.env`…) ne sont modifiés que si vous le demandez explicitement.
 
 ## Développement

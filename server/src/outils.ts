@@ -3,7 +3,7 @@ import path from "node:path";
 import { resoudreSite, cheminConfig as cheminConfigParDefaut, MOT_DE_PASSE_FICTIF, type Config, type Protocole, type SiteConfig } from "./config.ts";
 import { resoudreChemin, cheminRelatif } from "./chemins.ts";
 import { masquer } from "./secrets.ts";
-import { decoder, encoder, estBinaire, TAILLE_MAX_LECTURE, type Encodage } from "./encodage.ts";
+import { decoder, encoder, encodable, versEntites, estBinaire, TAILLE_MAX_LECTURE, type Encodage } from "./encodage.ts";
 import { Sauvegardes, type Action } from "./sauvegardes.ts";
 import type { Entree, Transport } from "./transport/types.ts";
 
@@ -89,6 +89,20 @@ export function creerOutils(ctx: Contexte) {
     const ancien = await t.lire(abs);
     const { id } = await sauvegardes.sauvegarder(rel, ancien, action);
     return { existant, ancien, id };
+  }
+
+  /** Si l'opération échoue après une sauvegarde, l'erreur dit où retrouver l'ancien fichier. */
+  async function apresSauvegarde<T>(id: string | undefined, rel: string, op: () => Promise<T>): Promise<T> {
+    try {
+      return await op();
+    } catch (e) {
+      if (!id) throw e;
+      const msg = e instanceof Error ? e.message : String(e);
+      throw new Error(
+        `${msg}
+L'ancienne version de "${rel}" a été sauvegardée avant l'échec (sauvegarde ${id}) ; elle peut avoir été modifiée ou retirée du site. ${RAPPEL_RESTAURER}`,
+      );
+    }
   }
 
   function lienPage(site: SiteConfig, rel: string): string {
@@ -215,12 +229,19 @@ export function creerOutils(ctx: Contexte) {
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, rel(c), "ecrire");
         let encodage: Encodage = ancien ? decoder(ancien).encodage : "utf-8";
+        let contenu = a.contenu;
         let noteEncodage = "";
-        if (encodage === "latin1" && /[^\x00-\xff]/.test(a.contenu)) {
-          encodage = "utf-8";
-          noteEncodage = "\nAttention : le fichier était en Latin-1 mais le nouveau texte contient des caractères impossibles en Latin-1 ; il a été enregistré en UTF-8.";
+        if (!encodable(contenu, encodage)) {
+          if (/\.(html?|php)$/i.test(c)) {
+            // Page web en Latin-1 : on garde l'encodage et on écrit les caractères manquants en entités HTML.
+            contenu = versEntites(contenu);
+            noteEncodage = "\nNote : certains caractères absents de l'encodage du fichier (windows-1252) ont été écrits en entités HTML (&#…;), ils s'afficheront normalement.";
+          } else {
+            encodage = "utf-8";
+            noteEncodage = "\nAttention : le fichier était en windows-1252 (Latin-1) mais le nouveau texte contient des caractères impossibles dans cet encodage ; il a été enregistré en UTF-8.";
+          }
         }
-        await tr.ecrire(c, encoder(a.contenu, encodage));
+        await apresSauvegarde(id, rel(c), () => tr.ecrire(c, encoder(contenu, encodage)));
         const action = ancien ? `modifié (ancienne version sauvegardée : ${id})` : "créé";
         return `Fichier ${rel(c)} ${action}.${noteEncodage}${lienPage(site, rel(c))}\n${RAPPEL_RESTAURER}`;
       });
@@ -239,7 +260,7 @@ export function creerOutils(ctx: Contexte) {
         if (!st.isFile()) throw new Error(`"${a.cheminLocal}" n'est pas un fichier.`);
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, rel(c), "envoyer");
-        await tr.envoyerFichier(a.cheminLocal, c);
+        await apresSauvegarde(id, rel(c), () => tr.envoyerFichier(a.cheminLocal, c));
         const action = ancien ? `remplacé (ancienne version sauvegardée : ${id})` : "envoyé";
         return `Fichier ${rel(c)} ${action} (${taille(st.size)}).${lienPage(site, rel(c))}\n${RAPPEL_RESTAURER}`;
       });
@@ -280,13 +301,15 @@ export function creerOutils(ctx: Contexte) {
         if (!src) throw new Error(`"${rel(de)}" n'existe pas sur le site.`);
         const cible = await tr.stat(vers);
         let note = "";
+        let idCible: string | undefined;
         if (cible) {
           if (cible.type === "dossier") throw new Error(`"${rel(vers)}" existe déjà et c'est un dossier.`);
           const { id } = await sauvegarderSiFichier(tr, sauvegardes, vers, rel(vers), "renommer");
-          await tr.supprimerFichier(vers);
+          idCible = id;
+          await apresSauvegarde(idCible, rel(vers), () => tr.supprimerFichier(vers));
           note = ` L'ancien "${rel(vers)}" a été remplacé (sauvegarde : ${id}).`;
         }
-        await tr.renommer(de, vers);
+        await apresSauvegarde(idCible, rel(vers), () => tr.renommer(de, vers));
         return `"${rel(de)}" renommé en "${rel(vers)}".${note}${cible ? "\n" + RAPPEL_RESTAURER : ""}`;
       });
     },
@@ -328,7 +351,7 @@ export function creerOutils(ctx: Contexte) {
         const c = abs(entree.chemin);
         const tr = await t();
         const { ancien, id } = await sauvegarderSiFichier(tr, sauvegardes, c, entree.chemin, "restaurer");
-        await tr.ecrire(c, contenu);
+        await apresSauvegarde(id, entree.chemin, () => tr.ecrire(c, contenu));
         const note = ancien ? ` La version actuelle a d'abord été sauvegardée (${id}).` : "";
         return `Fichier ${entree.chemin} restauré depuis la sauvegarde ${entree.id}.${note}${lienPage(site, entree.chemin)}`;
       });

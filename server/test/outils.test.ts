@@ -121,11 +121,24 @@ describe("ecrire_fichier", () => {
     const s = await outils.lister_sauvegardes({ chemin: "vieux.html" });
     assert.match(s.texte, /ecrire/);
   });
-  it("Latin-1 avec un caractère impossible (€) : passe en UTF-8 et le dit", async () => {
+  it("windows-1252 : € œ — restent en windows-1252", async () => {
     const { t, outils } = monter({ "/www/vieux.html": Buffer.from([0xe9]) });
-    const r = await outils.ecrire_fichier({ chemin: "vieux.html", contenu: "prix 5 €" });
+    const r = await outils.ecrire_fichier({ chemin: "vieux.html", contenu: "é 5 € — cœur" });
     assert.ok(!r.erreur, r.texte);
-    assert.equal((await t.lire("/www/vieux.html")).toString("utf8"), "prix 5 €");
+    assert.deepEqual(await t.lire("/www/vieux.html"), Buffer.from([0xe9, 0x20, 0x35, 0x20, 0x80, 0x20, 0x97, 0x20, 0x63, 0x9c, 0x75, 0x72]));
+    assert.ok(!/UTF-8/.test(r.texte));
+  });
+  it("windows-1252 + caractère impossible dans un .html : entité numérique, fichier non converti", async () => {
+    const { t, outils } = monter({ "/www/vieux.html": Buffer.from([0xe9]) });
+    const r = await outils.ecrire_fichier({ chemin: "vieux.html", contenu: "é → 😀" });
+    assert.ok(!r.erreur, r.texte);
+    assert.deepEqual(await t.lire("/www/vieux.html"), Buffer.from([0xe9, 0x20, ...Buffer.from("&#8594; &#128512;")]));
+  });
+  it("windows-1252 + caractère impossible hors HTML : passe en UTF-8 et le dit", async () => {
+    const { t, outils } = monter({ "/www/vieux.txt": Buffer.from([0xe9]) });
+    const r = await outils.ecrire_fichier({ chemin: "vieux.txt", contenu: "é →" });
+    assert.ok(!r.erreur, r.texte);
+    assert.equal((await t.lire("/www/vieux.txt")).toString("utf8"), "é →");
     assert.match(r.texte, /UTF-8/);
   });
   it("nouveau fichier : UTF-8, dossiers créés, pas de sauvegarde", async () => {
@@ -337,5 +350,32 @@ describe("configurer_site (correctif de relecture)", async () => {
     const { outils } = ctxFichier();
     await outils.configurer_site(champs);
     assert.match((await outils.lister_sites()).texte, /mot de passe à remplir/);
+  });
+});
+
+describe("échec après sauvegarde (correctif de relecture)", () => {
+  it("renommer échoue après avoir retiré la cible : l'erreur donne la sauvegarde", async () => {
+    const t = new TransportMemoire({ "/www/a.html": "A", "/www/b.html": "B" });
+    t.renommer = async () => {
+      throw new Error("550 Permission denied");
+    };
+    const { outils } = monter({}, { transport: t });
+    const r = await outils.renommer({ de: "a.html", vers: "b.html" });
+    assert.equal(r.erreur, true);
+    assert.match(r.texte, /b\.html/);
+    assert.match(r.texte, /\d{4}-\d{2}-\d{2}_[\d-]+/);
+    assert.match(r.texte, /\/connect-web-site:restaurer/);
+  });
+  it("écriture qui échoue après sauvegarde : l'erreur donne la sauvegarde", async () => {
+    const t = new TransportMemoire({ "/www/a.html": "A" });
+    t.ecrire = async () => {
+      throw new Error("452 quota dépassé");
+    };
+    const { outils } = monter({}, { transport: t });
+    const r = await outils.ecrire_fichier({ chemin: "a.html", contenu: "x" });
+    assert.equal(r.erreur, true);
+    assert.match(r.texte, /452 quota/);
+    assert.match(r.texte, /\d{4}-\d{2}-\d{2}_[\d-]+/);
+    assert.match(r.texte, /\/connect-web-site:restaurer/);
   });
 });

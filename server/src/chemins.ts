@@ -9,7 +9,11 @@ export class ErreurChemin extends Error {
 
 /** Transforme un chemin donné par Claude en chemin distant absolu, confiné dans `racine`. */
 export function resoudreChemin(racine: string, chemin: string): string {
-  const brut = (chemin ?? "").replace(/\\/g, "/");
+  let brut = (chemin ?? "").replace(/\\/g, "/");
+  // Chemin absolu du serveur déjà dans la racine (« /www/index.html » quand la racine est /www) : on ne double pas.
+  if (racine !== "/" && brut.startsWith("/") && (brut === racine || brut.startsWith(racine + "/"))) {
+    brut = brut.slice(racine.length);
+  }
   const relatif = brut.replace(/^\/+/, "");
   // On normalise le chemin relatif seul, pour détecter une sortie de la racine.
   const norm = path.posix.normalize(relatif === "" ? "." : relatif);
